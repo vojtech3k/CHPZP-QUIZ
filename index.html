@@ -1,0 +1,3799 @@
+<!DOCTYPE html>
+<!--
+  Kvíz: Chemický průmysl a životní prostředí
+  Předmět VŠCHT Praha, FCHI - bakalářský program CHIB
+  Otázky jsou čerpané z předmětových otázek, odpovědi a vysvětlení
+  vycházejí ze skript "Chemický průmysl a životní prostředí"
+  (Jitka Čejková, VŠCHT Praha, 2026).
+
+  Aplikace je jednosouborová - HTML + CSS + JS pohromadě.
+  Spustí se dvojklikem v libovolném moderním prohlížeči.
+-->
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kvíz — Chemický průmysl a životní prostředí</title>
+
+<!-- Google Fonts: JetBrains Mono pro monospace nadpisy/čísla, IBM Plex Sans pro tělo -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+<style>
+/* =========================================================================
+   PROMĚNNÉ (CSS variables) — barevná paleta a typografie
+   ========================================================================= */
+:root {
+  /* Pozadí — industriální tmavá s lehce modrým nádechem */
+  --bg-primary: #0f1419;
+  --bg-card: #161d24;
+  --bg-elevated: #1f2832;
+  --border: #2a3540;
+  --border-strong: #3a4754;
+
+  /* Akcent — terakota (tlumená oranžovo-červená, sedí k chemii) */
+  --accent: #d97757;
+  --accent-hover: #e89169;
+  --accent-dim: #8a4a36;
+
+  /* Stavové barvy */
+  --correct: #4ade80;      /* zelená pro správnou odpověď */
+  --correct-bg: rgba(74, 222, 128, 0.12);
+  --incorrect: #f87171;    /* tlumená červená pro špatnou */
+  --incorrect-bg: rgba(248, 113, 113, 0.12);
+
+  /* Text */
+  --text-primary: #e6e8eb;
+  --text-secondary: #8b95a1;
+  --text-dim: #5d6772;
+
+  /* Typografie */
+  --font-mono: 'JetBrains Mono', 'Courier New', monospace;
+  --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+
+  /* Layout */
+  --container-max: 760px;
+  --radius: 8px;
+  --radius-sm: 4px;
+}
+
+/* =========================================================================
+   RESET a základní styly
+   ========================================================================= */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: 16px;
+  line-height: 1.6;
+  min-height: 100vh;
+  /* Jemný "industriální" pattern - tečky v rastru */
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(255,255,255,0.025) 1px, transparent 0);
+  background-size: 32px 32px;
+}
+
+button {
+  font-family: inherit;
+  font-size: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: inherit;
+}
+
+select, input {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+select:focus, input:focus {
+  border-color: var(--accent);
+}
+
+/* =========================================================================
+   HLAVIČKA — sticky horní lišta s navigací mezi taby
+   ========================================================================= */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(15, 20, 25, 0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+
+.header-inner {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 16px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.brand {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.02em;
+  color: var(--text-primary);
+}
+
+.brand .accent {
+  color: var(--accent);
+}
+
+.brand .subtitle {
+  display: block;
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 11px;
+  color: var(--text-secondary);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+
+/* Navigační taby */
+.tabs {
+  display: flex;
+  gap: 4px;
+  background: var(--bg-elevated);
+  padding: 4px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+}
+
+.tab-btn {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  transition: all 0.2s ease;
+  letter-spacing: 0.02em;
+}
+
+.tab-btn:hover {
+  color: var(--text-primary);
+}
+
+.tab-btn.active {
+  background: var(--accent);
+  color: var(--bg-primary);
+  font-weight: 600;
+}
+
+/* =========================================================================
+   PROGRESS BAR — pruh pod hlavičkou indikující průchod kategorií
+   ========================================================================= */
+.progress-track {
+  height: 3px;
+  background: var(--border);
+  width: 100%;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent) 0%, var(--accent-hover) 100%);
+  width: 0%;
+  transition: width 0.4s ease;
+}
+
+/* =========================================================================
+   HLAVNÍ OBSAH — kontejner
+   ========================================================================= */
+main {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 32px 20px 64px;
+}
+
+/* Skrytí neaktivního tab-panelu */
+.tab-panel {
+  display: none;
+}
+.tab-panel.active {
+  display: block;
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* =========================================================================
+   OVLÁDACÍ PANEL nad otázkou — filtr kategorie, skóre, reset
+   ========================================================================= */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+  padding: 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.control-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.control-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.score-box {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.score-box .correct-count {
+  color: var(--correct);
+  font-weight: 600;
+}
+
+.score-box .total-count {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.reset-btn {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 6px 12px;
+  background: transparent;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  transition: all 0.2s ease;
+}
+
+.reset-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* =========================================================================
+   KARTA OTÁZKY
+   ========================================================================= */
+.question-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px;
+  animation: slideIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Meta řádek — chip s kategorií + počítadlo */
+.q-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.category-chip {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  padding: 5px 10px;
+  background: var(--accent-dim);
+  color: var(--accent-hover);
+  border-radius: 999px;
+  border: 1px solid var(--accent-dim);
+}
+
+.q-counter {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.q-counter .num {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+/* Text otázky */
+.question-text {
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 1.5;
+  margin-bottom: 24px;
+  color: var(--text-primary);
+}
+
+/* Seznam možností */
+.options-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  list-style: none;
+}
+
+.option-btn {
+  width: 100%;
+  text-align: left;
+  padding: 14px 18px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-size: 15px;
+  line-height: 1.45;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  transition: all 0.18s ease;
+}
+
+.option-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: rgba(217, 119, 87, 0.06);
+  transform: translateX(2px);
+}
+
+.option-btn:disabled {
+  cursor: default;
+}
+
+/* Index možnosti (A, B, C, D) */
+.option-letter {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-dim);
+  min-width: 18px;
+  padding-top: 2px;
+}
+
+/* Stavy odpovědi po kliknutí */
+.option-btn.correct {
+  background: var(--correct-bg);
+  border-color: var(--correct);
+  color: var(--correct);
+}
+
+.option-btn.correct .option-letter {
+  color: var(--correct);
+}
+
+.option-btn.incorrect {
+  background: var(--incorrect-bg);
+  border-color: var(--incorrect);
+  color: var(--incorrect);
+}
+
+.option-btn.incorrect .option-letter {
+  color: var(--incorrect);
+}
+
+/* Vysvětlení po odpovědi */
+.explanation {
+  margin-top: 20px;
+  padding: 16px 18px;
+  background: var(--bg-elevated);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+  display: none;
+  animation: fadeIn 0.25s ease;
+}
+
+.explanation.visible {
+  display: block;
+}
+
+.explanation strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+/* Tlačítko "Další otázka" */
+.next-btn {
+  margin-top: 20px;
+  padding: 12px 24px;
+  background: var(--accent);
+  color: var(--bg-primary);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  border-radius: var(--radius-sm);
+  transition: all 0.2s ease;
+  display: none;
+}
+
+.next-btn.visible {
+  display: inline-block;
+}
+
+.next-btn:hover {
+  background: var(--accent-hover);
+  transform: translateY(-1px);
+}
+
+.next-btn:active {
+  transform: translateY(0);
+}
+
+/* =========================================================================
+   PŘEHLED — accordion s otázkami podle kategorií
+   ========================================================================= */
+.overview-controls {
+  margin-bottom: 24px;
+}
+
+.search-input {
+  width: 100%;
+  padding: 12px 16px;
+  font-size: 15px;
+}
+
+.category-section {
+  margin-bottom: 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.category-header {
+  width: 100%;
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--text-primary);
+  background: transparent;
+  transition: background 0.2s ease;
+}
+
+.category-header:hover {
+  background: var(--bg-elevated);
+}
+
+.category-header .cat-count {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-dim);
+  font-weight: 400;
+}
+
+.category-arrow {
+  display: inline-block;
+  margin-right: 12px;
+  color: var(--accent);
+  transition: transform 0.25s ease;
+  font-family: var(--font-mono);
+}
+
+.category-section.open .category-arrow {
+  transform: rotate(90deg);
+}
+
+.category-content {
+  display: none;
+  padding: 0 20px 20px;
+}
+
+.category-section.open .category-content {
+  display: block;
+  animation: fadeIn 0.25s ease;
+}
+
+.overview-item {
+  padding: 16px 0;
+  border-top: 1px solid var(--border);
+}
+
+.overview-item:first-child {
+  border-top: none;
+}
+
+.overview-question {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+
+.overview-answer {
+  font-size: 14px;
+  color: var(--correct);
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+
+.overview-answer::before {
+  content: "✓ ";
+  font-family: var(--font-mono);
+}
+
+.overview-explanation {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+/* Skrytí položek nevyhovujících hledání */
+.overview-item.hidden {
+  display: none;
+}
+
+.category-section.empty {
+  display: none;
+}
+
+/* Prázdný stav */
+.empty-state {
+  text-align: center;
+  padding: 64px 20px;
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+/* =========================================================================
+   PATIČKA
+   ========================================================================= */
+.site-footer {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 24px 20px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-dim);
+  border-top: 1px solid var(--border);
+}
+
+/* =========================================================================
+   RESPONZIVNÍ ÚPRAVY — pro mobilní zobrazení
+   ========================================================================= */
+@media (max-width: 600px) {
+  .header-inner {
+    padding: 12px 16px;
+  }
+
+  .brand {
+    font-size: 12px;
+  }
+
+  .tabs {
+    width: 100%;
+  }
+
+  .tab-btn {
+    flex: 1;
+    padding: 8px 12px;
+    font-size: 12px;
+    text-align: center;
+  }
+
+  main {
+    padding: 20px 16px 48px;
+  }
+
+  .controls {
+    padding: 12px;
+    gap: 8px;
+  }
+
+  .score-box {
+    width: 100%;
+    margin-left: 0;
+    text-align: right;
+  }
+
+  .question-card {
+    padding: 20px;
+  }
+
+  .question-text {
+    font-size: 17px;
+  }
+
+  .option-btn {
+    padding: 12px 14px;
+    font-size: 14px;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- ====================================================================
+     HLAVIČKA s tabovou navigací
+     ==================================================================== -->
+<header class="site-header">
+  <div class="header-inner">
+    <div class="brand">
+      <span class="accent">CHŽP</span> · Kvíz
+      <span class="subtitle">VŠCHT Praha · FCHI · CHIB</span>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="practice" role="tab">Procvičování</button>
+      <button class="tab-btn" data-tab="overview" role="tab">Přehled</button>
+    </nav>
+  </div>
+  <!-- Progress bar pod hlavičkou -->
+  <div class="progress-track">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ==================================================================
+       TAB 1 — PROCVIČOVÁNÍ
+       ================================================================== -->
+  <section class="tab-panel active" id="tab-practice" role="tabpanel">
+
+    <!-- Ovládací panel -->
+    <div class="controls">
+      <div class="control-group">
+        <span class="control-label">Kategorie</span>
+        <select id="categoryFilter">
+          <option value="all">Vše</option>
+          <!-- Další volby vloží JS -->
+        </select>
+      </div>
+      <button class="reset-btn" id="resetBtn" title="Vymaže skóre">Reset skóre</button>
+      <div class="score-box">
+        Správně:&nbsp;<span class="correct-count" id="correctCount">0</span>
+        &nbsp;/&nbsp;
+        <span class="total-count" id="totalCount">0</span>
+      </div>
+    </div>
+
+    <!-- Karta s otázkou -->
+    <article class="question-card" id="questionCard">
+      <!-- Obsah vykresluje JS -->
+    </article>
+  </section>
+
+  <!-- ==================================================================
+       TAB 2 — PŘEHLED (šprt režim)
+       ================================================================== -->
+  <section class="tab-panel" id="tab-overview" role="tabpanel">
+
+    <div class="overview-controls">
+      <input
+        type="text"
+        class="search-input"
+        id="searchInput"
+        placeholder="Hledat v otázkách a odpovědích…"
+        aria-label="Hledat"
+      >
+    </div>
+
+    <div id="overviewList">
+      <!-- Vykresluje JS -->
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  Data: skripta Jitka Čejková (VŠCHT, 2026). Bez frameworku, bez build kroku.
+</footer>
+
+<script>
+/* =========================================================================
+   DATA: pole otázek
+   -------------------------------------------------------------------------
+   Každý objekt:
+     id          — unikátní číselný identifikátor (jen pro pořádek)
+     category    — jedna z kategorií (viz seznam níže)
+     question    — text otázky
+     options     — pole 3 nebo 4 možností (string)
+     correct     — index správné odpovědi (0-based)
+     explanation — krátké vysvětlení čerpané ze skript
+
+   KATEGORIE:
+     - Ovzduší
+     - Prachové odlučovače
+     - Voda — zdroje a úprava
+     - Čištění odpadních vod
+     - Fyzikálně-chemické čištění
+     - Odpadové hospodářství
+     - Recyklace
+     - Skládkování a likvidace
+     - ZEVO a energetické využití
+     - Průmysl a životní prostředí
+     - Alternativní zdroje energie
+     - Obecné pojmy a legislativa
+   ========================================================================= */
+const questions = [
+  // ========== OVZDUŠÍ ==========
+  {
+    id: 1,
+    category: "Ovzduší",
+    question: "Jaký je rozdíl mezi emisemi a imisemi?",
+    options: [
+      "Emise jsou škodlivé látky a imise jsou neškodné látky",
+      "Emise jsou látky vnášené (uvolňované) do ovzduší ze zdroje, imise jsou látky již přítomné v atmosféře",
+      "Emise se měří v ppm, imise v procentech",
+      "Mezi pojmy není žádný rozdíl, jsou to synonyma"
+    ],
+    correct: 1,
+    explanation: "Emise = vnášení znečišťujících látek do životního prostředí (látky se uvolňují ze zdroje). Imise = úroveň znečištění ovzduší vyjádřená hmotnostní koncentrací znečišťující látky (látky jsou již přítomny v atmosféře)."
+  },
+  {
+    id: 2,
+    category: "Ovzduší",
+    question: "Co je redukční (londýnský, zimní) smog?",
+    options: [
+      "Smog vznikající působením slunečních paprsků na výfukové plyny v létě",
+      "Městský a průmyslový kouř smísený s mlhou typický pro zimní inverze, složený převážně z SO₂",
+      "Smog tvořený přízemním ozonem a peroxyacetylnitrátem",
+      "Pylový smog vyskytující se na jaře"
+    ],
+    correct: 1,
+    explanation: "Redukční (londýnský, zimní) smog je městský a průmyslový kouř smísený s mlhou, typický pro zimní podmínky s inverzí. Hlavní složkou je SO₂ a další látky s redukčními účinky."
+  },
+  {
+    id: 3,
+    category: "Ovzduší",
+    question: "Co je oxidační (kalifornský, letní) smog?",
+    options: [
+      "Smog vznikající ze spalování uhlí v zimě",
+      "Smog tvořený především SO₂ a sazemi",
+      "Smog vznikající v městských oblastech působením slunečních paprsků na složky dopravních exhalací; obsahuje přízemní ozon, NOx a uhlovodíky",
+      "Smog tvořený jen vodní párou"
+    ],
+    correct: 2,
+    explanation: "Oxidační (kalifornský, fotochemický, letní) smog vzniká v městských oblastech vlivem slunečních paprsků na dopravní exhalace. Obsahuje vysoké koncentrace přízemního ozonu, NOx, uhlovodíků a peroxyacetylnitrátu."
+  },
+  {
+    id: 4,
+    category: "Ovzduší",
+    question: "Co je emisní limit?",
+    options: [
+      "Nejvýše přípustné množství znečišťující látky vypouštěné do ovzduší ze zdroje znečišťování",
+      "Nejvyšší přípustné množství látky vnesené do ovzduší za kalendářní rok",
+      "Hodnota nejvýše přípustné úrovně znečištění ovzduší v jednotkách hmotnosti na objem",
+      "Hodnota pH spalin"
+    ],
+    correct: 0,
+    explanation: "Emisní limit = nejvýše přípustné množství znečišťující látky vypouštěné do ovzduší ze zdroje. Liší se od emisního stropu (množství za rok) a imisního limitu (přípustná úroveň znečištění)."
+  },
+  {
+    id: 5,
+    category: "Ovzduší",
+    question: "Co je emisní strop?",
+    options: [
+      "Nejvyšší přípustné množství znečišťující látky vnesené do ovzduší za kalendářní rok",
+      "Tloušťka ozonové vrstvy",
+      "Maximální výška komína pro zdroj znečištění",
+      "Hodnota koncentrace v ovzduší při smogové situaci"
+    ],
+    correct: 0,
+    explanation: "Emisní strop je nejvyšší přípustné množství znečišťující látky vnesené do ovzduší za kalendářní rok (na rozdíl od emisního limitu, který se vztahuje na jeden zdroj)."
+  },
+  {
+    id: 6,
+    category: "Ovzduší",
+    question: "V jakých jednotkách se měří imise?",
+    options: [
+      "v ppm hmotnosti vůči palivu",
+      "v jednotkách hmotnosti na jednotku objemu (např. µg/m³, mg/m³) při normální teplotě a tlaku",
+      "v Dobsonových jednotkách",
+      "v kelvinech"
+    ],
+    correct: 1,
+    explanation: "Imisní limit je definován jako hodnota nejvýše přípustné úrovně znečištění ovzduší v jednotkách hmotnosti na jednotku objemu (typicky µg/m³ nebo mg/m³) při normální teplotě a tlaku."
+  },
+  {
+    id: 7,
+    category: "Ovzduší",
+    question: "Jaké je přibližné objemové zastoupení dusíku v zemské atmosféře?",
+    options: [
+      "21 %",
+      "78 %",
+      "50 %",
+      "99 %"
+    ],
+    correct: 1,
+    explanation: "Atmosféra je tvořena přibližně 78 % dusíku (N₂), 21 % kyslíku (O₂), 0,93 % argonu a malými podíly CO₂, vody, helia, metanu, ozonu apod."
+  },
+  {
+    id: 8,
+    category: "Ovzduší",
+    question: "Ve které vrstvě atmosféry se nachází ozonová vrstva?",
+    options: [
+      "v troposféře (do 17 km)",
+      "v mezosféře (50–80 km)",
+      "ve stratosféře (mezi 23–35 km)",
+      "v exosféře (nad 400 km)"
+    ],
+    correct: 2,
+    explanation: "Ozonosféra je součástí stratosféry, nachází se přibližně mezi 23 a 35 km nad povrchem. Měří se ve spektrofotometrických Dobsonových jednotkách."
+  },
+  {
+    id: 9,
+    category: "Ovzduší",
+    question: "Která složka atmosféry se měří v Dobsonových jednotkách?",
+    options: [
+      "vodní pára",
+      "ozon (O₃) ve stratosféře",
+      "oxid uhličitý",
+      "polétavý prach (PM10)"
+    ],
+    correct: 1,
+    explanation: "Tloušťka ozonové vrstvy ve stratosféře se měří spektrofotometricky a vyjadřuje se v Dobsonových jednotkách."
+  },
+  {
+    id: 10,
+    category: "Ovzduší",
+    question: "Co jsou freony (CFC) a proč jsou nebezpečné?",
+    options: [
+      "Organické rozpouštědla z petrochemie, která znečišťují vodu",
+      "Halogenderiváty uhlovodíků (chlor-fluorované uhlovodíky), které poškozují ozonovou vrstvu a byly omezeny Montrealským protokolem",
+      "Plyny způsobující kyselé deště",
+      "Prachové částice z dopravy"
+    ],
+    correct: 1,
+    explanation: "Freony jsou halogenderiváty uhlovodíků (CFC). Poškozují ozonovou vrstvu a jejich výroba a spotřeba byla omezena Montrealským protokolem."
+  },
+  {
+    id: 11,
+    category: "Ovzduší",
+    question: "Co jsou F-plyny?",
+    options: [
+      "Fluorované skleníkové plyny používané jako náhrada za freony; nepoškozují ozon, ale mají vysoký potenciál globálního oteplování",
+      "Fosforečné plyny ze zemědělství",
+      "Fosilní plyny zemního původu",
+      "Plyny obsahující železo"
+    ],
+    correct: 0,
+    explanation: "F-plyny (fluorované skleníkové plyny) se používají jako náhrady za látky poškozující ozonovou vrstvu, ale mají vysoký potenciál globálního oteplování a v atmosféře přetrvávají desítky let."
+  },
+  {
+    id: 12,
+    category: "Ovzduší",
+    question: "Co označuje zkratka VOC?",
+    options: [
+      "Vodní organické chemikálie",
+      "Velmi oxidační částice",
+      "Těkavé organické látky (Volatile Organic Compounds) — organické sloučeniny s tlakem par ≥ 0,01 kPa při 20 °C",
+      "Výfukové oxidační cykly"
+    ],
+    correct: 2,
+    explanation: "VOC = Volatile Organic Compounds = těkavé organické látky. Sloučeniny (mimo metan), které mají při 20 °C tlak par 0,01 kPa nebo více."
+  },
+  {
+    id: 13,
+    category: "Ovzduší",
+    question: "Co je REZZO?",
+    options: [
+      "Registr zdrojů znečišťování ovzduší — člení zdroje do kategorií 1 (velké), 2 (střední), 3 (malé) a 4 (mobilní)",
+      "Regulace energie zdrojů a obnovitelná opatření",
+      "Evropská norma pro emisní limity",
+      "Druh prachového odlučovače"
+    ],
+    correct: 0,
+    explanation: "REZZO = Registr zdrojů znečišťování ovzduší. Zdroje se dělí na velké (REZZO 1, > 5 MW), střední (REZZO 2, 0,2–5 MW), malé (REZZO 3, < 0,2 MW) a mobilní (REZZO 4 – auta, vlaky, letadla, lodě)."
+  },
+  {
+    id: 14,
+    category: "Ovzduší",
+    question: "Co označuje REZZO 1?",
+    options: [
+      "Mobilní zdroje znečišťování (auta, vlaky, letadla)",
+      "Malé spalovací zdroje pod 0,2 MW",
+      "Velké zdroje znečišťování — stacionární zařízení ke spalování paliv o tepelném výkonu vyšším než 5 MW a zvlášť závažné technologické procesy",
+      "Spalovny nebezpečného odpadu"
+    ],
+    correct: 2,
+    explanation: "REZZO 1 zahrnuje velké stacionární zdroje znečišťování — zařízení ke spalování paliv s tepelným výkonem > 5 MW a zvlášť závažné technologické procesy."
+  },
+  {
+    id: 15,
+    category: "Ovzduší",
+    question: "Co označuje REZZO 4?",
+    options: [
+      "Spalovny komunálního odpadu",
+      "Mobilní zdroje znečišťování — silniční vozidla, vlaky, plavidla, letadla",
+      "Velké průmyslové procesy",
+      "Skládky paliv a surovin"
+    ],
+    correct: 1,
+    explanation: "REZZO 4 zahrnuje mobilní zdroje — pohyblivá zařízení se spalovacími motory: silniční motorová vozidla, železniční kolejová vozidla, plavidla a letadla."
+  },
+  {
+    id: 16,
+    category: "Ovzduší",
+    question: "Která složka atmosféry chrání povrch Země před nebezpečným UV zářením?",
+    options: [
+      "ozonová vrstva (O₃) ve stratosféře",
+      "vrstva oxidu uhličitého",
+      "vrstva vodní páry v troposféře",
+      "vrstva dusíku"
+    ],
+    correct: 0,
+    explanation: "Ozonová vrstva ve stratosféře pohlcuje nebezpečné UV záření. Při jejím ztenčování proniká k povrchu více UV, což zvyšuje riziko onemocnění (např. rakoviny kůže)."
+  },
+  {
+    id: 17,
+    category: "Ovzduší",
+    question: "Jaké velikosti odpovídají částice PM10 a PM2,5?",
+    options: [
+      "Částice o průměru 10 mm a 2,5 mm",
+      "Částice o průměru do 10 µm a do 2,5 µm (suspendované částice)",
+      "Částice o průměru přesně 10 nm a 2,5 nm",
+      "Částice o hmotnosti 10 g a 2,5 g"
+    ],
+    correct: 1,
+    explanation: "PM10 jsou částice s aerodynamickým průměrem do 10 µm, PM2,5 do 2,5 µm. Menší částice mají větší zdravotní riziko, protože pronikají hlouběji do dýchacího traktu."
+  },
+  {
+    id: 18,
+    category: "Ovzduší",
+    question: "Proč jsou menší prachové částice (PM2,5) zdravotně nebezpečnější než větší (PM10)?",
+    options: [
+      "Protože mají vyšší hustotu",
+      "Protože pronikají hlouběji do dýchacího traktu (až do plicních sklípků) a do krevního oběhu",
+      "Protože vážou více vody",
+      "Protože jsou hořlavější"
+    ],
+    correct: 1,
+    explanation: "Menší částice (PM2,5 a méně) pronikají hlouběji do plic a do krevního oběhu, čímž působí výraznější zdravotní rizika než větší částice, které se zachytí v horních dýchacích cestách."
+  },
+  {
+    id: 19,
+    category: "Ovzduší",
+    question: "Co rozumíme pod pojmem primární prachová částice?",
+    options: [
+      "Částice, která je první v pořadí v komínu",
+      "Částice, která je do ovzduší přímo emitována ze zdroje (např. saze, popílek)",
+      "Částice, která vznikla v atmosféře chemickými reakcemi",
+      "Částice větší než 100 µm"
+    ],
+    correct: 1,
+    explanation: "Primární částice se do ovzduší dostávají přímo ze zdroje (např. saze, popílek, mechanicky uvolněný prach). Sekundární částice vznikají druhotně chemickými reakcemi v atmosféře."
+  },
+  {
+    id: 20,
+    category: "Ovzduší",
+    question: "Co způsobuje kyselé deště?",
+    options: [
+      "Vodní pára ve smíchání s kyslíkem",
+      "Oxid siřičitý (SO₂) a oxidy dusíku (NOx), které v atmosféře tvoří kyseliny sírovou a dusičnou",
+      "Pouze oxid uhličitý",
+      "Freony a fluorovodík"
+    ],
+    correct: 1,
+    explanation: "Kyselé deště vznikají reakcí SO₂ a NOx s vodou v atmosféře za vzniku kyseliny sírové a dusičné. Dopady: okyselování půd a vod, poškozování lesů, koroze staveb."
+  },
+  {
+    id: 21,
+    category: "Ovzduší",
+    question: "Jaké jsou hlavní skleníkové plyny zmiňované ve skriptech?",
+    options: [
+      "Pouze CO₂",
+      "Dusík a kyslík",
+      "CO₂, metan (CH₄), oxid dusný (N₂O) a CFC (freony)",
+      "SO₂ a CO"
+    ],
+    correct: 2,
+    explanation: "Mezi hlavní skleníkové plyny patří oxid uhličitý (CO₂), metan (CH₄), oxidy dusíku (zejména N₂O) a freony (CFC). F-plyny mají potenciál globálního oteplování."
+  },
+  {
+    id: 22,
+    category: "Ovzduší",
+    question: "Co je smogová situace?",
+    options: [
+      "Předpověď počasí",
+      "Stav mimořádně znečištěného ovzduší, při kterém je překročen zvláštní imisní limit; vyhlašuje MŽP nebo jím zřízená právnická osoba",
+      "Stav, kdy je v ovzduší méně než 10 % kyslíku",
+      "Hustá ranní mlha bez vlivu znečištění"
+    ],
+    correct: 1,
+    explanation: "Smogová situace je stav mimořádně znečištěného ovzduší při překročení zvláštního imisního limitu. Vyhlašuje ji ministerstvo životního prostředí (nebo jím zřízená právnická osoba) v rámci ústředního regulačního řádu."
+  },
+  {
+    id: 23,
+    category: "Ovzduší",
+    question: "Co může být občanům omezeno při vyhlášené smogové situaci?",
+    options: [
+      "Konzumace masa a mléčných výrobků",
+      "Provoz mobilních a stacionárních zdrojů znečištění (např. doprava, lokální topeniště) na pokyn orgánu ochrany ovzduší",
+      "Příjem vody",
+      "Práce na zahradě"
+    ],
+    correct: 1,
+    explanation: "Při smogové situaci může orgán ochrany ovzduší nařídit provozovatelům stacionárních zdrojů omezení/zastavení provozu a provozovatelům mobilních zdrojů omezení nebo zákaz použití."
+  },
+  {
+    id: 24,
+    category: "Ovzduší",
+    question: "Co je světelné znečištění?",
+    options: [
+      "Znečištění vody barvami",
+      "Viditelné záření umělých zdrojů světla ve vnějším ovzduší, které může obtěžovat osoby nebo zvířata",
+      "Nadměrná UV radiace ze Slunce",
+      "Záření z mobilních telefonů"
+    ],
+    correct: 1,
+    explanation: "Světelné znečištění = viditelné záření umělých zdrojů světla, které může obtěžovat osoby nebo zvířata (rušení činností, zdravotní účinky). Týká se zdrojů ve vnějším ovzduší nebo směrovaných do něj."
+  },
+  {
+    id: 25,
+    category: "Ovzduší",
+    question: "Které látky způsobovaly snižování ozonové vrstvy a byly proto zakázány Montrealským protokolem?",
+    options: [
+      "Oxidy síry a dusíku",
+      "Freony (chlor-fluorované uhlovodíky, CFC)",
+      "Metan a oxid uhličitý",
+      "Saze a polétavý prach"
+    ],
+    correct: 1,
+    explanation: "Montrealský protokol omezuje výrobu a spotřebu látek poškozujících ozonovou vrstvu, zejména freonů (CFC) a dalších halogenovaných uhlovodíků. Používaly se v chladicích zařízeních, hnacích plynech sprejů, hasicích systémech."
+  },
+  {
+    id: 26,
+    category: "Ovzduší",
+    question: "Co jsou základní sledované znečišťující látky při spalování tuhých a kapalných paliv?",
+    options: [
+      "Jen oxid uhličitý",
+      "Tuhé látky (popílek), SO₂, NOx, CO a uhlovodíky (CxHy)",
+      "Vodní pára a kyslík",
+      "Pyl a baktérie"
+    ],
+    correct: 1,
+    explanation: "Při spalování tuhých a kapalných paliv se sleduje pět hlavních látek: tuhé látky (polétavý prach, popílek), oxid siřičitý (SO₂), oxidy dusíku (NOx), oxid uhelnatý (CO) a uhlovodíky (CxHy)."
+  },
+  {
+    id: 27,
+    category: "Ovzduší",
+    question: "Jaký ústav v ČR monitoruje kvalitu ovzduší?",
+    options: [
+      "ČHMÚ — Český hydrometeorologický ústav",
+      "ČIŽP — Česká inspekce životního prostředí",
+      "AOPK — Agentura ochrany přírody a krajiny",
+      "Státní fond životního prostředí"
+    ],
+    correct: 0,
+    explanation: "Český hydrometeorologický ústav (ČHMÚ) je ústřední státní ústav pro obory čistota ovzduší, hydrologie, jakost vody, klimatologie a meteorologie."
+  },
+  {
+    id: 28,
+    category: "Ovzduší",
+    question: "Co znamená zkratka TZL?",
+    options: [
+      "Toxické zplodiny lehké",
+      "Teoretický zdroj limit",
+      "Tuhé znečišťující látky",
+      "Tlumené zdroje látek"
+    ],
+    correct: 2,
+    explanation: "TZL = tuhé znečišťující látky — souhrnný pojem pro prachové částice, popílek a další pevné částice znečišťující ovzduší."
+  },
+  {
+    id: 29,
+    category: "Ovzduší",
+    question: "Jakou skupinou je tvořen kalifornský (oxidační) smog?",
+    options: [
+      "Vysoké koncentrace přízemního ozonu, peroxyacetylnitrát, NOx, uhlovodíky, CO/CO₂",
+      "Sirovodík a amoniak",
+      "Voda a olej",
+      "Argon a helium"
+    ],
+    correct: 0,
+    explanation: "Oxidační (kalifornský) smog tvoří vysoké koncentrace přízemního ozonu (může působit jako namodralý opar), směs uhlovodíků, peroxyacetylnitrát, oxidy dusíku (NO, NO₂) a uhlíku (CO, CO₂)."
+  },
+  {
+    id: 30,
+    category: "Ovzduší",
+    question: "Které z paliv má nejvyšší měrnou emisi CO₂ (g CO₂/MJ)?",
+    options: [
+      "zemní plyn (56 g/MJ)",
+      "kapalná paliva (69–78 g/MJ)",
+      "uhlí (92–111 g/MJ)",
+      "vodík (0 g/MJ)"
+    ],
+    correct: 2,
+    explanation: "Měrné emise CO₂: zemní plyn ~56 g/MJ, kapalná paliva 69–78 g/MJ, uhlí nejvíce 92–111 g/MJ. Hodnocení paliva podle produkce CO₂ na jednotku energie."
+  },
+  {
+    id: 31,
+    category: "Ovzduší",
+    question: "Co je palivo z hlediska zákona o ochraně ovzduší?",
+    options: [
+      "Tuhý, kapalný nebo plynný hořlavý materiál určený ke spalování ve zdrojích znečišťování za účelem získání energie",
+      "Pouze ropné výrobky",
+      "Pouze obnovitelné zdroje energie",
+      "Materiál určený k recyklaci"
+    ],
+    correct: 0,
+    explanation: "Palivo = tuhý, kapalný nebo plynný hořlavý materiál určený ke spalování ve zdrojích znečišťování za účelem získání jeho energetického obsahu."
+  },
+  {
+    id: 32,
+    category: "Ovzduší",
+    question: "Která ze složek atmosféry se nejvýznamněji podílí na skleníkovém efektu (mimo vodní páru)?",
+    options: [
+      "Oxid uhličitý (CO₂)",
+      "Argon (Ar)",
+      "Krypton (Kr)",
+      "Xenon (Xe)"
+    ],
+    correct: 0,
+    explanation: "CO₂ je hlavním antropogenním skleníkovým plynem. Jeho koncentrace je proměnlivá (řídí se dobou, teplotou, vegetací) a dostává se do ovzduší dýcháním, spalováním látek obsahujících uhlík a sopečnou činností."
+  },
+  {
+    id: 33,
+    category: "Ovzduší",
+    question: "Co znamená zkratka PM (např. v PM10, PM2,5)?",
+    options: [
+      "Pracovní materiál",
+      "Particulate Matter — pevné částice (suspendované prachové částice)",
+      "Polycyklické molekuly",
+      "Plynová mísa"
+    ],
+    correct: 1,
+    explanation: "PM = Particulate Matter, suspendované prachové částice. Číslo udává aerodynamický průměr v µm — PM10 do 10 µm, PM2,5 do 2,5 µm, PM0,1 do 0,1 µm."
+  },
+  {
+    id: 34,
+    category: "Ovzduší",
+    question: "K čemu slouží katalyzátor u automobilů se spalovacím motorem?",
+    options: [
+      "Zvyšuje výkon motoru",
+      "Přeměňuje škodlivé sloučeniny ve výfukových plynech (CO, uhlovodíky, NOx) na méně škodlivé (CO₂, H₂O, N₂)",
+      "Chladí motor",
+      "Snižuje spotřebu benzínu"
+    ],
+    correct: 1,
+    explanation: "Automobilový katalyzátor obsahuje vzácné kovy (Pt, Pd, Rh), které katalyzují přeměnu škodlivých látek (CO, uhlovodíky, NOx) na méně škodlivé (CO₂, vodní páru, N₂)."
+  },
+  {
+    id: 35,
+    category: "Ovzduší",
+    question: "Jaké redukční činidlo se používá v deNOx systémech k redukci oxidů dusíku?",
+    options: [
+      "Vápenec",
+      "Amoniak nebo močovina (selektivní katalytická redukce, SCR)",
+      "Kyselina sírová",
+      "Methanol"
+    ],
+    correct: 1,
+    explanation: "V deNOx systémech (SCR – selektivní katalytická redukce) se NOx redukuje pomocí amoniaku nebo močoviny na neškodný N₂ a vodu."
+  },
+  {
+    id: 36,
+    category: "Ovzduší",
+    question: "K čemu slouží mokrá vápencová vypírka spalin?",
+    options: [
+      "K ohřevu vody",
+      "K odsiřování spalin — SO₂ ze spalin reaguje s vápencem (CaCO₃) za vzniku energosádrovce (CaSO₄·2H₂O) využitelného ve stavebnictví",
+      "K odstranění oxidu uhličitého",
+      "K odstranění prachu"
+    ],
+    correct: 1,
+    explanation: "Mokrá vápencová vypírka odstraňuje SO₂ ze spalin. Vedlejším produktem je energosádrovec (síran vápenatý), který se využívá ve stavebnictví."
+  },
+  {
+    id: 37,
+    category: "Ovzduší",
+    question: "Co je to energosádrovec?",
+    options: [
+      "Speciální typ uhlí",
+      "Vedlejší produkt mokré vápencové vypírky spalin — síran vápenatý použitelný ve stavebnictví",
+      "Hořčíkový minerál pro hnojení",
+      "Druh popílku z elektrostatických odlučovačů"
+    ],
+    correct: 1,
+    explanation: "Energosádrovec je vedlejší produkt mokré vápencové vypírky kouřových plynů (směs CaSO₄, chloridů a fluoridů vápenatých). Využívá se ve stavebnictví."
+  },
+  {
+    id: 38,
+    category: "Ovzduší",
+    question: "Jaký orgán vyhlašuje smogovou situaci?",
+    options: [
+      "Obecní úřad",
+      "Hasičský záchranný sbor",
+      "Ministerstvo životního prostředí nebo jím zřízená právnická osoba (v rámci ústředního regulačního řádu)",
+      "Policie ČR"
+    ],
+    correct: 2,
+    explanation: "Vznik, trvání a ukončení smogové situace neprodleně vyhlašuje ministerstvo životního prostředí nebo jím zřízená právnická osoba v rámci ústředního regulačního řádu."
+  },
+  {
+    id: 39,
+    category: "Ovzduší",
+    question: "Co jsou skupiny emisí z fosilních paliv podle ovlivnitelnosti kvalitou spalování?",
+    options: [
+      "Skupina I (neovlivnitelné: SO₂, prach, těžké kovy), II (částečně: CO, NOx), III (CO₂)",
+      "Skupina A, B, C podle barvy",
+      "Skupiny podle obsahu síry, dusíku a kyslíku",
+      "Pouze jedna skupina – všechny emise"
+    ],
+    correct: 0,
+    explanation: "Skupina I = oxidy síry, tuhé částice a těžké kovy (neovlivnitelné kvalitou spalování). Skupina II = CO a NOx (částečně ovlivnitelné). Skupina III = CO₂ (vzniká oxidací uhlíku jako hlavní složky paliva)."
+  },
+
+  // ========== PRACHOVÉ ODLUČOVAČE ==========
+  {
+    id: 40,
+    category: "Prachové odlučovače",
+    question: "Na jakém principu funguje cyklon (vírový odlučovač)?",
+    options: [
+      "Odstředivá síla — částice se ve vírovém proudu plynu vytlačí ke stěnám a klesnou do zásobníku u dna, vyčištěný plyn opouští cyklon shora",
+      "Elektrostatické přitahování částic na elektrodu",
+      "Filtrace přes pórovitý filtr",
+      "Magnetický záchyt kovových částic"
+    ],
+    correct: 0,
+    explanation: "Cyklon (vírový odlučovač) využívá odstředivé síly. Plyn vstupuje tangenciálně, vytváří vír, velké částice se ve vírovém proudu vytlačí ke stěnám a klesají dolů, zatímco vyčištěný plyn opouští cyklon centrální trubkou nahoře."
+  },
+  {
+    id: 41,
+    category: "Prachové odlučovače",
+    question: "Hlavní výhoda cyklonu?",
+    options: [
+      "100% účinnost na submikronové částice",
+      "Nehlučnost",
+      "Jednoduchá konstrukce, žádné pohyblivé součásti, nízké provozní náklady, vhodný i pro vyšší teploty a koncentrace",
+      "Schopnost odlučovat plyny"
+    ],
+    correct: 2,
+    explanation: "Cyklony jsou jednoduché, spolehlivé, mají nízké nároky na údržbu (bez pohyblivých součástí), nízké provozní náklady a snesou vyšší teploty a koncentrace prachu."
+  },
+  {
+    id: 42,
+    category: "Prachové odlučovače",
+    question: "Hlavní nevýhoda cyklonu?",
+    options: [
+      "Vysoká spotřeba vody",
+      "Velmi malá tlaková ztráta",
+      "Poměrně nízká účinnost separace pro jemné částice (TZL < 10 µm); snížená životnost u abrazivních prachů; hluk",
+      "Vyžaduje vysoké napětí"
+    ],
+    correct: 2,
+    explanation: "Cyklony mají poměrně nízkou účinnost separace pro jemné částice (TZL pod 10 µm), trpí abrazivními prachy, nehodí se na lepkavé materiály a jsou hlučné."
+  },
+  {
+    id: 43,
+    category: "Prachové odlučovače",
+    question: "Jak funguje elektrostatický odlučovač (ESP)?",
+    options: [
+      "Mechanickou filtrací přes plst",
+      "Odsáváním vody",
+      "Koronovým výbojem stejnosměrného napětí (30–60 kV) na nabíjecí elektrodě se nabíjejí částice, které jsou přitahovány na sběrací elektrodu",
+      "Magnetickým polem"
+    ],
+    correct: 2,
+    explanation: "ESP využívá vysokého stejnosměrného napětí (30–60 kV) na nabíjecí elektrodě, kde vzniká koronový výboj. Ionty nabíjejí prachové částice, které jsou pak elektrostatickou silou přitahovány na sběrací elektrodu."
+  },
+  {
+    id: 44,
+    category: "Prachové odlučovače",
+    question: "K čemu se ESP v průmyslu primárně využívají?",
+    options: [
+      "K zachytávání tuhých částic z odpadních plynů velkých provozů (elektrárny, cementárny, spalovny) i v malých částicích",
+      "K likvidaci kapalných paliv",
+      "K filtraci pitné vody",
+      "K destilaci ropy"
+    ],
+    correct: 0,
+    explanation: "ESP zachycují tuhé i kapalné částice z plynů — vysoká účinnost i pro malé částice, velké průtoky plynů (statisíce až miliony m³/h). Typická aplikace: elektrárny, cementárny, spalovny, ZEVO."
+  },
+  {
+    id: 45,
+    category: "Prachové odlučovače",
+    question: "Hlavní výhody mokrých odlučovačů (sprchové věže, Venturiho pračka)?",
+    options: [
+      "Nulová spotřeba vody",
+      "Vyšší odlučivost jemných prachů než suché odlučovače; vhodné pro lepivé/abrazivní částice; ochlazení horkých plynů; současné odstranění prachu i některých plynů",
+      "Žádné kalové hospodářství",
+      "Žádné nebezpečí koroze"
+    ],
+    correct: 1,
+    explanation: "Mokré odlučovače mají vyšší odlučivost jemných prachů, hodí se pro lepivé a abrazivní částice, ochlazují horké plyny, neutralizují korozivní plyny a současně odstraňují prach i anorganické sloučeniny."
+  },
+  {
+    id: 46,
+    category: "Prachové odlučovače",
+    question: "Hlavní nevýhody mokrých odlučovačů?",
+    options: [
+      "Vysoká spotřeba elektřiny",
+      "Vyžadují čištění odpadní kapaliny, vznik mokrých kalů, nebezpečí koroze, nutná ochrana proti zamrznutí",
+      "Žádné — jsou bezproblémové",
+      "Vysoká hlučnost a vibrace"
+    ],
+    correct: 1,
+    explanation: "Nevýhodou mokrých odlučovačů je nutnost čistit odpadní kapalinu, vznik mokrého kalu (kalové hospodářství), nebezpečí koroze, nutná ochrana proti zamrznutí a možnost potřeby ohřátí výstupního plynu kvůli vlečce."
+  },
+  {
+    id: 47,
+    category: "Prachové odlučovače",
+    question: "Jak funguje Venturiho odlučovač (Venturiho pračka)?",
+    options: [
+      "Znečištěný plyn prochází zúženým hrdlem, kde se zvýší jeho rychlost, vzniklý podtlak nasaje vodu a rozpráší ji do kapiček, které pohlcují částice",
+      "Plyn se vede přes elektrody pod napětím",
+      "Plyn se filtruje přes vrstvu písku",
+      "Plyn rotuje v cyklónu pod tlakem"
+    ],
+    correct: 0,
+    explanation: "Venturiho pračka využívá zúžení (Venturiho trubice). Zvýšená rychlost plynu vytvoří podtlak, který nasaje kapalinu a rozpráší ji do kapiček. Ty pohlcují nečistoty a jsou pak separovány v odlučovači kapek."
+  },
+  {
+    id: 48,
+    category: "Prachové odlučovače",
+    question: "Co je frakční odlučivost?",
+    options: [
+      "Celková účinnost odlučovače na všechny částice",
+      "Poměr hmotnostního toku zachycené frakce a přívodu pro určitou velikost částic; udává se grafem",
+      "Maximální průtok plynu",
+      "Poměr energie spotřebované na 1 kg prachu"
+    ],
+    correct: 1,
+    explanation: "Frakční odlučivost Of = poměr hmotnostních toků v záchytu a přívodu pro danou velikost (frakci) částic. Výrobce ji obvykle udává jako křivku ve formě grafu."
+  },
+  {
+    id: 49,
+    category: "Prachové odlučovače",
+    question: "Co je mezní zrno?",
+    options: [
+      "Velikost zrn obilí v jednom roce",
+      "Průměr nejmenších částic, které se v odlučovači všechny zachytí (Of = 100 %)",
+      "Maximální velikost zrn, které mohou projít plynem",
+      "Průměrná velikost prachu v atmosféře"
+    ],
+    correct: 1,
+    explanation: "Mezní zrno = průměr nejmenších částic, které se ještě všechny zachytí (frakční odlučivost 100 %). Užívá se v charakteristice odlučovače."
+  },
+  {
+    id: 50,
+    category: "Prachové odlučovače",
+    question: "Co je mez odlučivosti?",
+    options: [
+      "Maximální tlak v odlučovači",
+      "Velikost částic, pro které je frakční odlučivost právě 50 % (polovina zachycena, polovina projde)",
+      "Frekvence regenerace filtru",
+      "Životnost odlučovače"
+    ],
+    correct: 1,
+    explanation: "Mez odlučivosti je velikost částic, pro které je frakční odlučivost Of = 50 %, tedy polovina částic této velikosti je zachycena a polovina prochází."
+  },
+  {
+    id: 51,
+    category: "Prachové odlučovače",
+    question: "Jaké jsou způsoby regenerace tkaninového filtru?",
+    options: [
+      "Zpětným tokem plynu, vibracemi a pulsním proplachem stlačeným vzduchem",
+      "Chemickým rozpuštěním nečistot",
+      "Spálením tkaniny",
+      "Mytí v destilované vodě"
+    ],
+    correct: 0,
+    explanation: "Tkaninové filtry se regenerují (zbavují koláče) zpětným tokem plynu, mechanickým vibrováním nebo pulzním stlačeným vzduchem (pulse-jet)."
+  },
+  {
+    id: 52,
+    category: "Prachové odlučovače",
+    question: "Hlavní výhoda tkaninových filtrů?",
+    options: [
+      "Vysoká účinnost pro hrubé i jemné TZL; prach se separuje na sucho a lze ho znovu použít; zbytkové emise jsou na vstupní koncentraci v podstatě nezávislé",
+      "Nevyžadují žádný prostor",
+      "Žádné riziko požáru",
+      "Spotřebovávají vodu"
+    ],
+    correct: 0,
+    explanation: "Tkaninové filtry mají vysokou účinnost pro hrubé i jemné částice. Prach se separuje na sucho a lze ho recyklovat. Zbytkové emise nezávisejí na vstupní koncentraci."
+  },
+  {
+    id: 53,
+    category: "Prachové odlučovače",
+    question: "Hlavní nevýhody tkaninových filtrů?",
+    options: [
+      "Vysoká spotřeba vody",
+      "Neumožňují vstup mokrého nebo lepivého prachu, riziko výbuchu a požáru u horkých TZL, velká filtrační plocha (velké zařízení)",
+      "Nutnost vysokého napětí",
+      "Žádné — jsou bezproblémové"
+    ],
+    correct: 1,
+    explanation: "Nevýhody: nehodí se na mokrý nebo lepivý prach, statická elektřina může bránit odstranění koláče, riziko výbuchu a požáru u horkých částic, velká filtrační plocha = velké zařízení."
+  },
+  {
+    id: 54,
+    category: "Prachové odlučovače",
+    question: "Co jsou suché mechanické odlučovače?",
+    options: [
+      "Odlučovače pracující bez kapaliny — gravitační, setrvačné, vírové (cyklony) a rotační",
+      "Filtry pracující s vodou",
+      "Elektrostatické odlučovače",
+      "Tkaninové filtry"
+    ],
+    correct: 0,
+    explanation: "Suché mechanické odlučovače fungují na principu gravitační, setrvačné nebo odstředivé síly. Patří sem gravitační, setrvačné, vírové (cyklony) a rotační odlučovače."
+  },
+  {
+    id: 55,
+    category: "Prachové odlučovače",
+    question: "Hlavní nevýhoda gravitačního odlučovače?",
+    options: [
+      "Vysoká cena",
+      "Nízká účinnost odstranění malých částic, nevhodný pro lepivé a vláknité prachy, velký půdorysný a obestavěný prostor",
+      "Vysoké riziko požáru",
+      "Nutnost obsluhy vysokým napětím"
+    ],
+    correct: 1,
+    explanation: "Gravitační odlučovače mají nízkou účinnost na malé částice (TZL > 10 µm, výhodněji > 50 µm), nevhodné pro lepivé a vláknité prachy a vyžadují velké prostorové nároky."
+  },
+  {
+    id: 56,
+    category: "Prachové odlučovače",
+    question: "Které faktory zvyšují účinnost cyklonu?",
+    options: [
+      "Větší částice, větší vstupní rychlost, delší těleso cyklonu, vyšší počet oběhů, hladká vnitřní stěna",
+      "Menší částice a vyšší viskozita plynu",
+      "Větší průměr výstupního potrubí",
+      "Únik vzduchu do prachového výstupu"
+    ],
+    correct: 0,
+    explanation: "Účinnost cyklonu zvyšuje větší velikost a hustota částic, vyšší vstupní rychlost, delší těleso, vyšší počet oběhů plynu, vyšší koncentrace prachu a hladké vnitřní stěny."
+  },
+  {
+    id: 57,
+    category: "Prachové odlučovače",
+    question: "Co je multicyklón (bateriové uspořádání)?",
+    options: [
+      "Jeden velký cyklon s několika vstupy",
+      "Paralelní sestava více menších cyklonů; plyn vstupuje do jednotlivých cyklonů a vystupuje centrální odvodní trubkou společnou pro všechny",
+      "Cyklon napájený baterií",
+      "Cyklon s elektrickými elektrodami"
+    ],
+    correct: 1,
+    explanation: "Multicyklón = paralelní sestava více cyklonů. Plyn vstupuje do jednotlivých cyklonů spirálovou plochou kolem odvodní trubky, kterou vystupuje vyčištěný plyn společným potrubím."
+  },
+  {
+    id: 58,
+    category: "Prachové odlučovače",
+    question: "Pro vysokoteplotní zdroje (např. spaliny ze spalování) se doporučují odlučovače…",
+    options: [
+      "Pouze gravitační",
+      "Elektrostatický odlučovač, rukávový (tkaninový) filtr nebo mokré praní plynů",
+      "Pouze sprchové komory",
+      "Pouze hladinové odlučovače"
+    ],
+    correct: 1,
+    explanation: "Pro vysokoteplotní zdroje se používají ESP, rukávové (tkaninové) filtry nebo mokré pračky plynů. Pro nízkoteplotní zdroje předčištění cyklon + konečné čištění ESP, mokrá pračka nebo filtr."
+  },
+
+  // ========== VODA — ZDROJE A ÚPRAVA ==========
+  {
+    id: 59,
+    category: "Voda — zdroje a úprava",
+    question: "Jaké jsou základní zdroje vody?",
+    options: [
+      "Pouze povrchová voda",
+      "Podzemní voda (prameny, studny), povrchová voda (řeky, jezera, moře) a srážková voda (déšť, sníh, rosa)",
+      "Pouze srážková voda",
+      "Pouze mořská voda"
+    ],
+    correct: 1,
+    explanation: "Tři základní zdroje vody: podzemní voda (přirozeně se vyskytuje pod povrchem v pásmu nasycení), povrchová voda (řeky, jezera, moře) a srážková voda (déšť, sníh, rosa, jinovatka)."
+  },
+  {
+    id: 60,
+    category: "Voda — zdroje a úprava",
+    question: "Co je karbonátová (přechodná) tvrdost vody?",
+    options: [
+      "Tvrdost způsobená sírany a chloridy",
+      "Tvrdost způsobená hydrogenuhličitany vápenatým a hořečnatým — Ca(HCO₃)₂ a Mg(HCO₃)₂; lze ji odstranit varem",
+      "Tvrdost daná obsahem křemíku",
+      "Tvrdost způsobená rozpuštěným kyslíkem"
+    ],
+    correct: 1,
+    explanation: "Karbonátová (přechodná, uhličitanová) tvrdost je dána hydrogenuhličitany vápenatým a hořečnatým. Ohřevem se HCO₃⁻ rozkládá na uhličitan, který se vysráží — tvrdost lze odstranit varem."
+  },
+  {
+    id: 61,
+    category: "Voda — zdroje a úprava",
+    question: "Co je nekarbonátová (stálá) tvrdost vody?",
+    options: [
+      "Tvrdost způsobená sírany, chloridy, dusičnany, křemičitany Ca a Mg; nedá se odstranit varem",
+      "Pouze tvrdost způsobená rozpuštěným železem",
+      "Tvrdost se odstraní samovolně",
+      "Tvrdost způsobená hydrogenuhličitany"
+    ],
+    correct: 0,
+    explanation: "Nekarbonátová (stálá, neuhličitanová) tvrdost zahrnuje ostatní soli vápníku a hořčíku — sírany, chloridy, dusičnany, křemičitany. Nelze ji odstranit varem (je proto „stálá“)."
+  },
+  {
+    id: 62,
+    category: "Voda — zdroje a úprava",
+    question: "Jaká voda se podle skript považuje za měkkou?",
+    options: [
+      "Voda do 1 mM rozpuštěných solí (Ca²⁺ + Mg²⁺)",
+      "Voda nad 5 mM",
+      "Voda obsahující kovy",
+      "Voda nad 3 mM"
+    ],
+    correct: 0,
+    explanation: "Podle skript: měkká voda do 1 mM, průměrně tvrdá 1–1,5 mM, tvrdá 1,5–3 mM, velmi tvrdá nad 3 mM."
+  },
+  {
+    id: 63,
+    category: "Voda — zdroje a úprava",
+    question: "Co je eutrofizace vod?",
+    options: [
+      "Vysušování vodních ploch",
+      "Nadbytek živin (zejména dusíku a fosforu) ve vodě, který způsobuje přemnožení sinic a řas, úbytek kyslíku a úhyn vodních organismů",
+      "Zvyšování teploty vody",
+      "Změna barvy vody krví"
+    ],
+    correct: 1,
+    explanation: "Eutrofizace je obohacení vody živinami (zejména dusíkem a fosforem) z hnojiv, splaškových vod apod. Důsledek: přemnožení řas a sinic, úbytek kyslíku, úhyn ryb, narušení ekosystému."
+  },
+  {
+    id: 64,
+    category: "Voda — zdroje a úprava",
+    question: "Jaký je rozdíl mezi pitnou a užitkovou vodou?",
+    options: [
+      "Pitná musí být zdravotně nezávadná (mikrobiologicky, chemicky), s teplotou 8–12 °C a tvrdostí 1,5–2,2 mmol/l. Užitková je pro účely jiné než pití (napájecí, chladicí, závlahová, technologická)",
+      "Pitná je teplá, užitková studená",
+      "Pitná obsahuje sůl, užitková ne",
+      "Žádný rozdíl, jsou to synonyma"
+    ],
+    correct: 0,
+    explanation: "Pitná voda musí být zdravotně nezávadná (mikrobiologicky a chemicky), bez Pb, As, kyanidů, pesticidů, bez barvy a zápachu, s tvrdostí 1,5–2,2 mmol/l a teplotou 8–12 °C. Užitková se používá pro jiné účely (chlazení, závlahy, technologie)."
+  },
+  {
+    id: 65,
+    category: "Voda — zdroje a úprava",
+    question: "Co jsou šedé vody?",
+    options: [
+      "Splaškové vody z toalet (černé vody)",
+      "Lehce znečištěné odpadní vody z koupelen, dřezů, praček (bez fekálií), které lze po úpravě dále zužitkovat (např. splachování WC, zavlažování)",
+      "Voda barvy oblohy při bouřce",
+      "Voda obsahující písek"
+    ],
+    correct: 1,
+    explanation: "Šedé vody jsou mírně znečištěné odpadní vody z koupelen, umyvadel, dřezů, praček (bez fekálií). Lze je po jednoduché úpravě recyklovat pro splachování, závlahu nebo úklid."
+  },
+  {
+    id: 66,
+    category: "Voda — zdroje a úprava",
+    question: "Co je tepelné znečištění vody?",
+    options: [
+      "Změna barvy vody horkem",
+      "Vypouštění teplé odpadní vody (např. z tepelných elektráren), které mění kyslíkový režim, zvyšuje rozpustnost toxických látek a ovlivňuje vodní ekosystém",
+      "Rozpuštění tepelných izolací",
+      "Zvýšení teploty v důsledku znečištění olejem"
+    ],
+    correct: 1,
+    explanation: "Tepelné znečištění vod je hlavně z tepelných elektráren a průmyslových OV. Důsledky: snížení nasycení O₂, zvýšení spotřeby O₂ organismy, zvýšení rozpustnosti toxických látek. Max povolená teplota: vodárenské toky 20 °C, ostatní 26 °C."
+  },
+  {
+    id: 67,
+    category: "Voda — zdroje a úprava",
+    question: "Co jsou brakické vody?",
+    options: [
+      "Vody silně znečištěné průmyslem",
+      "Slané (mořské) vody",
+      "Vody vzniklé na rozhraní mořské a sladké vody, s obsahem solí mezi sladkou a mořskou vodou",
+      "Pramenité vody pro lázně"
+    ],
+    correct: 2,
+    explanation: "Brakické vody se vyskytují v ústí řek a v deltách, kde se mísí sladká voda s mořskou. Mají obsah solí mezi sladkou (< 1–1,5 g/l) a mořskou (~35 g/l) vodou."
+  },
+  {
+    id: 68,
+    category: "Voda — zdroje a úprava",
+    question: "Jaké jsou stupně úpravy povrchové vody na pitnou (zjednodušený postup)?",
+    options: [
+      "Pouze chlorace",
+      "Mechanické předčištění (česle, lapáky), čiření (koagulace), filtrace (pískové filtry), hygienické zabezpečení (chlorace, ozonizace, UV)",
+      "Pouze destilace",
+      "Pouze mechanická filtrace"
+    ],
+    correct: 1,
+    explanation: "Úprava povrchové vody na pitnou: mechanické předčištění (česle, síta, lapáky písku), čiření = koagulace (sole Fe a Al), filtrace (pískové filtry), hygienické zabezpečení (chlorace, oxid chloričitý, ozonizace, UV, soli Ag/Cu)."
+  },
+  {
+    id: 69,
+    category: "Voda — zdroje a úprava",
+    question: "Co je čiření (koagulace) ve vodárenství?",
+    options: [
+      "Zvyšování teploty vody",
+      "Mechanická filtrace přes písek",
+      "Odstranění koloidních a jemně dispergovaných nečistot pomocí koagulantů (soli železa Fe³⁺ a hliníku Al³⁺), které tvoří separovatelné vločky",
+      "Odstranění bakterií UV zářením"
+    ],
+    correct: 2,
+    explanation: "Čiření (koagulace) odstraňuje koloidní a jemně dispergované látky, které by jinak nesedimentovaly. Dávkují se koagulanty — soli železa (Fe³⁺) a hliníku (Al³⁺), které tvoří vločky odstranitelné sedimentací nebo filtrací."
+  },
+  {
+    id: 70,
+    category: "Voda — zdroje a úprava",
+    question: "Čím se nejčastěji dezinfikuje voda při úpravě na pitnou?",
+    options: [
+      "Pouze vařením",
+      "Chlorací (chlor, chloramin), oxidem chloričitým, ozonizací, UV zářením nebo solemi stříbra/mědi",
+      "Pouze filtrací",
+      "Solanou"
+    ],
+    correct: 1,
+    explanation: "Hygienické zabezpečení (dezinfekce) pitné vody se provádí chlorací a chloraminací, oxidem chloričitým, ozonizací, UV zářením nebo solemi stříbra a mědi."
+  },
+  {
+    id: 71,
+    category: "Voda — zdroje a úprava",
+    question: "Co znamená kategorie A3 ve vodárenství?",
+    options: [
+      "Voda, kterou nelze upravit",
+      "Voda upravitelná pouze fyzikální úpravou a dezinfekcí",
+      "Vody méně vhodné nebo nevhodné pro přípravu pitné vody, vyžadující intenzivní fyzikální a chemické úpravy",
+      "Voda balená pro děti"
+    ],
+    correct: 2,
+    explanation: "Z hlediska upravitelnosti: A1 = jen fyzikální úprava + dezinfekce, A2 = složitější úprava, A3 = méně vhodné/nevhodné vody, vyžadují intenzivní fyzikální a chemické úpravy."
+  },
+  {
+    id: 72,
+    category: "Voda — zdroje a úprava",
+    question: "Proč jsou jaderné elektrárny obvykle umisťovány poblíž vodních toků?",
+    options: [
+      "Pro estetické důvody",
+      "Voda slouží jako chladicí médium pro odvod tepla z reaktoru a sekundárních okruhů",
+      "Aby palivo plulo po vodě",
+      "Z hlediska blízkosti k městu"
+    ],
+    correct: 1,
+    explanation: "Jaderné (i tepelné) elektrárny potřebují velké množství vody na chlazení (kondenzátory, chlazení reaktoru, chladicí věže), proto se umisťují u řek, jezer nebo moře."
+  },
+  {
+    id: 73,
+    category: "Voda — zdroje a úprava",
+    question: "Co je odkyselování při úpravě podzemní vody?",
+    options: [
+      "Přídavek kyseliny",
+      "Odstraňování oxidu uhličitého (CO₂) z vody, který by jinak působil agresivně",
+      "Změna barvy",
+      "Odstranění bakterií"
+    ],
+    correct: 1,
+    explanation: "Odkyselování (při úpravě podzemní vody) odstraňuje rozpuštěný CO₂, který způsobuje korozi potrubí a nízké pH. Doplňuje se odželezováním a odmanganováním."
+  },
+  {
+    id: 74,
+    category: "Voda — zdroje a úprava",
+    question: "Co je ochranné pásmo vodního zdroje I. stupně?",
+    options: [
+      "Celá ČR",
+      "Souvislé území v bezprostředním okolí jímacího/odběrného zařízení vodního zdroje, kde platí nejpřísnější ochrana",
+      "Pásmo o průměru 100 km od zdroje",
+      "Pásmo vzdálené 500 km od zdroje"
+    ],
+    correct: 1,
+    explanation: "Ochranné pásmo I. stupně je souvislé území v bezprostředním okolí jímacího nebo odběrného zařízení vodního zdroje. II. stupeň se vymezuje vně I. stupně a může být tvořen i nespojitými územími."
+  },
+
+  // ========== ČIŠTĚNÍ ODPADNÍCH VOD ==========
+  {
+    id: 75,
+    category: "Čištění odpadních vod",
+    question: "Jaké jsou tři základní stupně čištění odpadní vody?",
+    options: [
+      "I. mechanický, II. biologický, III. chemický (terciální)",
+      "I. fyzikální, II. magnetický, III. tepelný",
+      "I. chlorace, II. ozonace, III. UV",
+      "Pouze jeden stupeň — filtrace"
+    ],
+    correct: 0,
+    explanation: "ČOV má tři základní stupně: I. mechanický (česle, lapáky, primární sedimentace), II. biologický (aktivační a dosazovací nádrž), III. chemický (terciální) — využívá fyzikálně-chemické procesy pro dočištění."
+  },
+  {
+    id: 76,
+    category: "Čištění odpadních vod",
+    question: "Co znamená zkratka BSK₅?",
+    options: [
+      "Biologický stupeň kanalizace 5. úrovně",
+      "Biochemická spotřeba kyslíku za 5 dní — množství kyslíku spotřebovaného mikroorganismy pro rozklad organických látek za aerobních podmínek",
+      "Bakteriální spotřeba kyseliny",
+      "Bromovaná spalovací karbonizace 5"
+    ],
+    correct: 1,
+    explanation: "BSK₅ = biochemická spotřeba kyslíku za 5 dní. Udává množství kyslíku, které spotřebují mikroorganismy při aerobním rozkladu biologicky odbouratelných organických látek. Měří jen biologicky rozložitelné znečištění."
+  },
+  {
+    id: 77,
+    category: "Čištění odpadních vod",
+    question: "Co znamená zkratka CHSK?",
+    options: [
+      "Chladová spotřeba kyslíku",
+      "Chemická spotřeba kyslíku — množství kyslíku potřebné na chemickou (úplnou) oxidaci organických látek ve vzorku",
+      "Chemická spotřeba kalu",
+      "Chlorová sterilizace komunálních vod"
+    ],
+    correct: 1,
+    explanation: "CHSK = chemická spotřeba kyslíku. Vyjadřuje celkové množství kyslíku potřebného na úplnou oxidaci organických látek ve vzorku. Vždy platí BSK₅ ≤ CHSK."
+  },
+  {
+    id: 78,
+    category: "Čištění odpadních vod",
+    question: "Co vypovídá poměr BSK₅/CHSK o biologické odbouratelnosti odpadní vody?",
+    options: [
+      "Čím nižší, tím lepší",
+      "BSK/CHSK < 0,2 — téměř neodbouratelná; 0,2–0,4 dobře až středně odbouratelná; > 0,4 dobře odbouratelná",
+      "Vždy musí být přesně 1",
+      "Hodnota nemá význam"
+    ],
+    correct: 1,
+    explanation: "Poměr BSK/CHSK indikuje biologickou odbouratelnost OV: < 0,2 = téměř neodbouratelná, 0,2–0,4 = středně až dobře odbouratelná, > 0,4 = dobře odbouratelná."
+  },
+  {
+    id: 79,
+    category: "Čištění odpadních vod",
+    question: "Co znamená TOC při analýze odpadní vody?",
+    options: [
+      "Total Oxygen Consumption — spotřeba kyslíku",
+      "Total Organic Carbon — celkový organický uhlík; ukazatel organického znečištění",
+      "Total Oil Content",
+      "Toxic Organic Carbonates"
+    ],
+    correct: 1,
+    explanation: "TOC = Total Organic Carbon = celkový organický uhlík. Stanovuje se oxidací organického uhlíku na CO₂ (termická oxidace, IR analýza, konduktometrie, FID)."
+  },
+  {
+    id: 80,
+    category: "Čištění odpadních vod",
+    question: "K čemu slouží česle na ČOV?",
+    options: [
+      "K biologickému odstraňování dusíku",
+      "K zachycení větších předmětů a hrubých plovoucích nečistot (větve, hadry, papír, zbytky jídel, nedopalky) — řada ocelových prutů s rozestupy 4–6 cm",
+      "K dezinfekci vody",
+      "K odstranění tvrdosti"
+    ],
+    correct: 1,
+    explanation: "Česle jsou na začátku ČOV (mechanické čištění) — řada ocelových prutů (hrubé 6 cm, jemné < 4 cm), které zachycují větší předměty a plovoucí nečistoty. Shrabky se odstraňují strojně nebo ručně."
+  },
+  {
+    id: 81,
+    category: "Čištění odpadních vod",
+    question: "K čemu slouží lapák písku?",
+    options: [
+      "Pro odstranění biologicky rozložitelných látek",
+      "Pro odstranění písku, jemné škváry, úlomků skla — těžkých anorganických částic 0,1–0,2 mm — díky snížení rychlosti vody (cca 0,3 m/s)",
+      "Pro odstranění olejů a tuků",
+      "Pro zachycení větví"
+    ],
+    correct: 1,
+    explanation: "Lapák písku odděluje těžké anorganické částice (0,1–0,2 mm) ze srážkové a odpadní vody. Pracuje na principu snížení průtočné rychlosti vody (cca 0,3 m/s horizontálně) — písek sedimentuje, organické látky zůstávají v suspenzi."
+  },
+  {
+    id: 82,
+    category: "Čištění odpadních vod",
+    question: "Co je aktivovaný kal a kde se používá?",
+    options: [
+      "Kal, který byl tepelně zpracován",
+      "Suspenze heterotrofních mikroorganismů v aktivační nádrži, která provádí biologické čištění odpadních vod (II. stupeň ČOV)",
+      "Sediment z dezinfikované vody",
+      "Kal z lapáku písku"
+    ],
+    correct: 1,
+    explanation: "Aktivovaný kal je suspenze heterotrofních mikroorganismů (bakterie, prvoci) tvořící biocenózu, která v aktivačních nádržích aerobně rozkládá organické látky. Část kalu se recykluje zpět do nádrže (naočkování), přebytek je odváděn k dalšímu zpracování."
+  },
+  {
+    id: 83,
+    category: "Čištění odpadních vod",
+    question: "Jaký je rozdíl mezi aerobním a anaerobním biologickým čištěním?",
+    options: [
+      "Aerobní využívá rozpuštěný kyslík (oxidace organických látek na CO₂, H₂O, biomasu); anaerobní probíhá bez kyslíku (přeměna na metan, CO₂, sulfan)",
+      "Aerobní funguje pouze ve dne, anaerobní v noci",
+      "Žádný rozdíl",
+      "Aerobní jen pro pitnou vodu, anaerobní jen pro mořskou"
+    ],
+    correct: 0,
+    explanation: "Aerobní čištění využívá rozpuštěný kyslík — bakterie oxidují organické látky na CO₂, H₂O, biomasu. Anaerobní probíhá bez kyslíku — vzniká metan, CO₂, vodík, sulfan (např. ve vyhnívacích nádržích, produkce bioplynu)."
+  },
+  {
+    id: 84,
+    category: "Čištění odpadních vod",
+    question: "Co je nitrifikace?",
+    options: [
+      "Přeměna nitrátů na dusík v atmosféře",
+      "Dvoustupňový proces v aerobním čištění: 1) oxidace amonného dusíku na dusitany (Nitrosomonas), 2) oxidace dusitanů na dusičnany (Nitrobacter)",
+      "Přeměna fosfátů na fosforečnany",
+      "Štěpení dusičnanů na N₂"
+    ],
+    correct: 1,
+    explanation: "Nitrifikace = dvoustupňová oxidace amoniakálního dusíku: 1. NH₄⁺ → NO₂⁻ (Nitrosomonas), 2. NO₂⁻ → NO₃⁻ (Nitrobacter). Probíhá v aerobním stupni ČOV."
+  },
+  {
+    id: 85,
+    category: "Čištění odpadních vod",
+    question: "Co je denitrifikace?",
+    options: [
+      "Přeměna fosforu na biomasu",
+      "Redukce dusičnanů a dusitanů na plynný N₂ (případně NO₂) anaerobními bakteriemi (Micrococcus, Pseudomonas)",
+      "Oxidace amoniaku",
+      "Odstraňování sulfidů"
+    ],
+    correct: 1,
+    explanation: "Denitrifikace = redukce NO₃⁻ a NO₂⁻ na plynný N₂ (případně NO₂) v anaerobním stupni. Provádějí ji bakterie Micrococcus, Pseudomonas, Denitrobacillus."
+  },
+  {
+    id: 86,
+    category: "Čištění odpadních vod",
+    question: "Co je hlavní složkou bioplynu vznikajícího ve vyhnívacích nádržích?",
+    options: [
+      "Vodík (~80 %)",
+      "Metan (~60 %) a oxid uhličitý (~40 %), stopová množství NH₃ a H₂S",
+      "Dusík (~78 %)",
+      "Kyslík (~50 %)"
+    ],
+    correct: 1,
+    explanation: "Bioplyn vzniká anaerobním rozkladem (vyhnívání kalů) — typicky 60 % metanu (CH₄), 40 % oxidu uhličitého (CO₂) a desetiny procenta amoniaku a sulfanu. Lze ho energeticky využít."
+  },
+  {
+    id: 87,
+    category: "Čištění odpadních vod",
+    question: "K čemu slouží vyhnívací nádrže v ČOV?",
+    options: [
+      "K první sedimentaci odpadní vody",
+      "K anaerobní stabilizaci přebytečného aktivovaného kalu — vzniká bioplyn (využitelný jako palivo) a stabilizovaný kal",
+      "K dezinfekci",
+      "K oxidaci amoniaku"
+    ],
+    correct: 1,
+    explanation: "Ve vyhnívacích nádržích probíhá anaerobní stabilizace přebytečného kalu (kalové hospodářství). Organické složky se přeměňují na bioplyn (CH₄, CO₂), který slouží jako palivo, a stabilizovaný kal."
+  },
+  {
+    id: 88,
+    category: "Čištění odpadních vod",
+    question: "Co je EQ (ekvivalentní obyvatel)?",
+    options: [
+      "Počet obyvatel přihlášených na ČOV",
+      "Jednotka pro vyjádření zatížení ČOV — množství znečištění odpovídající jednomu obyvateli za den",
+      "Hodnota rovnající se BSK₅",
+      "Počet zaměstnanců ČOV"
+    ],
+    correct: 1,
+    explanation: "EQ (ekvivalentní obyvatel, populační ekvivalent) = množství znečištění připadající na jednoho obyvatele za den. Slouží k vyjádření hydraulického a látkového zatížení čistírny."
+  },
+  {
+    id: 89,
+    category: "Čištění odpadních vod",
+    question: "Co se odbourává v biologickém stupni ČOV?",
+    options: [
+      "Pouze prach",
+      "Biologicky rozložitelné organické látky a sloučeniny dusíku a fosforu (nitrifikace, denitrifikace, fosfolipidy → fosforečnany)",
+      "Pouze ropné látky",
+      "Pouze těžké kovy"
+    ],
+    correct: 1,
+    explanation: "V biologickém stupni se odbourávají biologicky rozložitelné organické látky a probíhá odstraňování sloučenin dusíku (nitrifikace + denitrifikace) a fosforu (přeměna fosfolipidů na fosforečnany)."
+  },
+  {
+    id: 90,
+    category: "Čištění odpadních vod",
+    question: "Co probíhá v terciálním (chemickém) stupni čištění?",
+    options: [
+      "Pouze chlorace",
+      "Dočištění odpadní vody — odstranění zbytkového fosforu (srážením solemi Fe, Al, vápenným mlékem), nerozpuštěných látek a patogenů",
+      "Mechanické přesívání",
+      "Spalování kalu"
+    ],
+    correct: 1,
+    explanation: "Terciální čištění (dočištění) odstraňuje zbytky fosforu (defosforylace pomocí solí železitých, hlinitých, vápenného mléka), nerozpuštěných látek a patogenů. Využívají se fyzikálně-chemické procesy."
+  },
+  {
+    id: 91,
+    category: "Čištění odpadních vod",
+    question: "Kde se v Praze nachází největší (ústřední) ČOV?",
+    options: [
+      "Letňany",
+      "Bubeneč (Ústřední ČOV Praha na Císařském ostrově)",
+      "Vinohrady",
+      "Modřany"
+    ],
+    correct: 1,
+    explanation: "Ústřední čistírna odpadních vod (ÚČOV) v Praze se nachází v Bubenči, na Císařském ostrově. Je největší ČOV v ČR."
+  },
+  {
+    id: 92,
+    category: "Čištění odpadních vod",
+    question: "Proč musí být teplota v aktivační nádrži nejméně 10 °C?",
+    options: [
+      "Aby se voda nezmrazila",
+      "Aby mikroorganismy v aktivovaném kalu mohly efektivně růst a metabolizovat organické látky (při nižších teplotách jejich aktivita klesá)",
+      "Aby se urychlila chemická oxidace",
+      "Pro hygienické zabezpečení"
+    ],
+    correct: 1,
+    explanation: "Teplota vody v aktivační nádrži nesmí klesnout pod 10 °C, jinak se výrazně sníží aktivita heterotrofních mikroorganismů a tedy účinnost biologického čištění."
+  },
+  {
+    id: 93,
+    category: "Čištění odpadních vod",
+    question: "Proč bývá městská ČOV umístěna po proudu vody od místa odběru pitné vody?",
+    options: [
+      "Z estetických důvodů",
+      "Aby vyčištěná odpadní voda nemohla kontaminovat vodárenský odběr výše po proudu",
+      "Z důvodu nižší ceny pozemků",
+      "Z důvodu blízkosti elektrické sítě"
+    ],
+    correct: 1,
+    explanation: "ČOV je za odběrným místem (po proudu), aby vyčištěné OV nemohly ovlivnit kvalitu surové vody pro vodárenství, které se odebírá výše proti proudu."
+  },
+  {
+    id: 94,
+    category: "Čištění odpadních vod",
+    question: "Co je primární a sekundární kal v ČOV?",
+    options: [
+      "Primární = z primární sedimentace (mechanického stupně), sekundární = aktivovaný kal z biologického stupně (dosazovací nádrž)",
+      "Primární = z koksárenství, sekundární = z výroby plastů",
+      "Žádný rozdíl",
+      "Primární = z domácností, sekundární = z průmyslu"
+    ],
+    correct: 0,
+    explanation: "Primární kal vzniká v primární sedimentační nádrži (mechanický stupeň). Sekundární kal = přebytečný aktivovaný kal z dosazovací nádrže biologického stupně. Oba se zpracovávají ve vyhnívacích nádržích."
+  },
+  {
+    id: 95,
+    category: "Čištění odpadních vod",
+    question: "Co je usazovací (sedimentační) nádrž?",
+    options: [
+      "Nádrž pro chlorování vody",
+      "Nádrž pro gravitační oddělení nerozpuštěných pevných částic a plovoucího materiálu z odpadní vody (primární sedimentace)",
+      "Nádrž pro míchání vody se vzduchem",
+      "Nádrž s aktivovaným kalem"
+    ],
+    correct: 1,
+    explanation: "Sedimentační (usazovací) nádrž slouží k oddělení nerozpuštěných látek gravitačním usazováním. Usazený materiál (kal) se odčerpává ze dna, plovoucí materiál (tuky) se stírá z hladiny."
+  },
+
+  // ========== FYZIKÁLNĚ-CHEMICKÉ ČIŠTĚNÍ ==========
+  {
+    id: 96,
+    category: "Fyzikálně-chemické čištění",
+    question: "Co je koagulace ve vodárenství?",
+    options: [
+      "Destilace",
+      "Spojování koloidních částic do větších, separovatelných vloček pomocí koagulačních činidel (soli Al³⁺, Fe³⁺)",
+      "Vaření vody",
+      "Rozpouštění solí"
+    ],
+    correct: 1,
+    explanation: "Koagulace = proces, při kterém koloidní částice spojí do větších agregátů (vloček) díky koagulantům — anorganické soli (síran hlinitý/kamenec, síran/chlorid železitý). Vločky lze potom oddělit sedimentací nebo filtrací."
+  },
+  {
+    id: 97,
+    category: "Fyzikálně-chemické čištění",
+    question: "Jaká anorganická koagulační činidla se nejčastěji používají při čištění odpadních vod?",
+    options: [
+      "Soli sodné a draselné",
+      "Soli železa (síran železitý, chlorid železitý) a hliníku (síran hlinitý – kamenec)",
+      "Křemičitany a fosforečnany",
+      "Vápenec a křída"
+    ],
+    correct: 1,
+    explanation: "Hlavní koagulanty: síran hlinitý (kamenec), síran železitý, chlorid železitý a vápno. Tvoří hydroxidy, které mají velký povrch a vytvářejí dobré vločky."
+  },
+  {
+    id: 98,
+    category: "Fyzikálně-chemické čištění",
+    question: "Co je flotace a kde se používá?",
+    options: [
+      "Sedimentace pevných látek na dně",
+      "Separace pevných nebo kapalných částic vzduchovými bublinami, které je vynesou na hladinu, kde se stírají; používá se např. při odstraňování olejů, tuků v papírenském, textilním, potravinářském průmyslu",
+      "Filtrace přes písek",
+      "Extrakce rozpouštědlem"
+    ],
+    correct: 1,
+    explanation: "Flotace = částice se zachytí na vzduchových bublinách a vyplavou na hladinu (flotační komplexy), kde se stírají. Vhodná pro částice se špatnými sedimentačními vlastnostmi a malým rozdílem hustoty od vody. Hlavní typy: tlaková, elektroflotace, biologická."
+  },
+  {
+    id: 99,
+    category: "Fyzikálně-chemické čištění",
+    question: "Co je adsorpce v čištění odpadních vod?",
+    options: [
+      "Rozpouštění látek",
+      "Přenos rozpustných látek z fáze odpadní vody na povrch adsorbentu (např. aktivní uhlí, zeolity)",
+      "Chemická oxidace",
+      "Mechanická filtrace"
+    ],
+    correct: 1,
+    explanation: "Adsorpce = přenos rozpuštěných látek z vody na povrch tuhého adsorbentu (aktivní uhlí, zeolity). Charakterizuje se zrnitostí, porozitou, specifickým povrchem, jodovým číslem. Lze regenerovat (termicky, vodní parou, extrakcí, biologicky)."
+  },
+  {
+    id: 100,
+    category: "Fyzikálně-chemické čištění",
+    question: "Co je stripování v čištění odpadních vod?",
+    options: [
+      "Odstranění barviv",
+      "Přenos těkavých znečišťujících látek z vodní fáze do plynné fáze pomocí stripovacího plynu (vzduch, vodní pára, kouřové plyny)",
+      "Mechanické přesívání",
+      "Chemická redukce"
+    ],
+    correct: 1,
+    explanation: "Stripování = přenos těkavých látek (např. chlorované uhlovodíky, NH₃, H₂S, organická rozpouštědla) z vody do plynné fáze ve stripovacích věžích. Stripovací plyn: vzduch, vodní pára, kouřové plyny (s CO₂ — současná neutralizace alkalických OV)."
+  },
+  {
+    id: 101,
+    category: "Fyzikálně-chemické čištění",
+    question: "Co se obvykle používá jako redukční činidlo v chemické redukci OV?",
+    options: [
+      "Pouze chlor",
+      "Oxid siřičitý, hydrosiřičitan sodný, síran železnatý, močovina",
+      "Pouze kyslík",
+      "Methanol a ethanol"
+    ],
+    correct: 1,
+    explanation: "Pro chemickou redukci v OV se používají: SO₂, hydrosiřičitan sodný (NaHSO₃), síran železnatý (FeSO₄), močovina. Aplikace: redukce Cr(VI) → Cr(III), odstranění chloru, peroxidu, dusitanů."
+  },
+  {
+    id: 102,
+    category: "Fyzikálně-chemické čištění",
+    question: "Která oxidační činidla se používají pro chemickou oxidaci OV?",
+    options: [
+      "Chlor (Cl₂), chlornan sodný, ozon (s/bez UV), peroxid vodíku (H₂O₂)",
+      "Pouze vodu",
+      "Vápno",
+      "Methanol a ethanol"
+    ],
+    correct: 0,
+    explanation: "Chemická oxidace v OV: chlor (Cl₂), chlornan sodný (NaClO), ozon (případně + UV), peroxid vodíku (případně + UV). Slouží k odstranění olejů, fenolů, PAU, organohalogenidů, pesticidů, kyanidů, sirníků, siřičitanů."
+  },
+  {
+    id: 103,
+    category: "Fyzikálně-chemické čištění",
+    question: "Která chemická látka se obvykle používá k odstranění fosforečnanů z odpadních vod (srážením)?",
+    options: [
+      "Methanol",
+      "Hydroxid vápenatý, soli železité a hlinité",
+      "Acetylen",
+      "Chlorovodík"
+    ],
+    correct: 1,
+    explanation: "Fosforečnany se vysrážejí pomocí hydroxidu vápenatého (Ca(OH)₂), železitých a hlinitých solí. Optimální pH 9–12. Sraženina se separuje sedimentací, flotací nebo filtrací."
+  },
+  {
+    id: 104,
+    category: "Fyzikálně-chemické čištění",
+    question: "Co je extrakce v čištění OV?",
+    options: [
+      "Přidávání rozpouštědla k odpadní vodě",
+      "Přenos rozpustných znečišťujících látek z fáze odpadních vod do organického rozpouštědla nemísitelného s vodou",
+      "Spálení rozpouštědel",
+      "Mechanické přesívání"
+    ],
+    correct: 1,
+    explanation: "Extrakce = přenos znečišťujících látek z OV do rozpouštědla (nízká mísitelnost s vodou, větší rozpouštěcí kapacita, snadná separace). Příklady: odstranění fenolu, recyklace kovů (zinek), odstranění esterů kyseliny fosforečné, chlórovaných aromátů."
+  },
+  {
+    id: 105,
+    category: "Fyzikálně-chemické čištění",
+    question: "Co je reverzní osmóza?",
+    options: [
+      "Druh fluidního lože",
+      "Membránový separační proces — voda prochází polopropustnou membránou pod tlakem proti přirozenému osmotickému gradientu; používá se např. pro odsolování",
+      "Druh sedimentace",
+      "Chemické srážení"
+    ],
+    correct: 1,
+    explanation: "Reverzní osmóza je tlakem řízená membránová separace. Voda prochází polopropustnou membránou, zatímco rozpuštěné soli a další látky zůstávají. Používá se např. pro odsolování mořské nebo brakické vody."
+  },
+  {
+    id: 106,
+    category: "Fyzikálně-chemické čištění",
+    question: "Která jednotková operace chemického inženýrství je vhodná pro odstranění kyselého plynu (např. SO₂, HCl) z plynné směsi?",
+    options: [
+      "Filtrace",
+      "Absorpce (mokrá vypírka v sprchové věži, např. vápencová vypírka pro SO₂)",
+      "Sedimentace",
+      "Vážení"
+    ],
+    correct: 1,
+    explanation: "Pro odstranění kyselých plynů (SO₂, HCl, H₂S) se používá absorpce — plyn se rozpouští v kapalině (např. vápenné mléko ve sprchové věži). Mokrá vápencová vypírka spalin je klasická aplikace."
+  },
+  {
+    id: 107,
+    category: "Fyzikálně-chemické čištění",
+    question: "Co je flokulace?",
+    options: [
+      "Spojování drobných vloček vzniklých koagulací do větších, rychleji sedimentujících vloček (často s pomocí polymerních flokulantů)",
+      "Spalování kalu",
+      "Sterilizace UV",
+      "Magnetická separace"
+    ],
+    correct: 0,
+    explanation: "Flokulace navazuje na koagulaci — drobné vločky se spojují do větších, lépe separovatelných vloček. Často se přidávají organické polymerní flokulanty (polyakryláty, polyaminy). Mezi koagulací a flokulací není v praxi vždy ostrá hranice."
+  },
+  {
+    id: 108,
+    category: "Fyzikálně-chemické čištění",
+    question: "Jaké pH je optimální pro srážení těžkých kovů z odpadních vod?",
+    options: [
+      "pH 0–2 (silně kyselé)",
+      "pH 9–12 (alkalické)",
+      "pH 5–6 (mírně kyselé)",
+      "Na pH nezáleží"
+    ],
+    correct: 1,
+    explanation: "Pro srážení těžkých kovů (jako hydroxidů), fosfátů a fluoridů je optimální pH 9–12. V kyselém prostředí jsou hydroxidy rozpustné. Komplexotvorné látky mohou bránit srážení (např. Cu, Ni)."
+  },
+  {
+    id: 109,
+    category: "Fyzikálně-chemické čištění",
+    question: "Co je iontová výměna a kde se používá?",
+    options: [
+      "Výměna molekul plynu",
+      "Výměna iontů mezi roztokem a tuhým ionexem (pryskyřicí); používá se pro demineralizaci vody, změkčování, odstraňování těžkých kovů",
+      "Magnetická separace železa",
+      "Mechanické přesívání"
+    ],
+    correct: 1,
+    explanation: "Iontová výměna využívá pryskyřice s funkčními skupinami (kationtové, aniontové), které vyměňují ionty s vodným roztokem. Aplikace: změkčování vody, demineralizace pro průmysl, odstranění těžkých kovů."
+  },
+
+  // ========== ODPADOVÉ HOSPODÁŘSTVÍ ==========
+  {
+    id: 110,
+    category: "Odpadové hospodářství",
+    question: "Jak je v zákoně definován odpad?",
+    options: [
+      "Pouze obaly z plastů",
+      "Každá movitá věc, které se osoba zbavuje nebo má úmysl nebo povinnost se jí zbavit",
+      "Veškeré výrobky starší 10 let",
+      "Pouze nebezpečné chemikálie"
+    ],
+    correct: 1,
+    explanation: "Podle zákona č. 541/2020 Sb. o odpadech: „Odpad je každá movitá věc, které se osoba zbavuje nebo má úmysl nebo povinnost se jí zbavit.“"
+  },
+  {
+    id: 111,
+    category: "Odpadové hospodářství",
+    question: "Co je hierarchie způsobů nakládání s odpady (5 stupňů od nejlepšího po nejhorší)?",
+    options: [
+      "1. Prevence, 2. Opětovné použití, 3. Recyklace, 4. Jiné využití (např. energetické), 5. Odstranění (skládka, spalování bez využití)",
+      "1. Skládka, 2. Recyklace, 3. Spalování, 4. Kompostování, 5. Prevence",
+      "1. Spalování, 2. Skládka, 3. Recyklace, 4. Prevence, 5. Opětovné použití",
+      "Hierarchie neexistuje"
+    ],
+    correct: 0,
+    explanation: "Hierarchie podle zákona: a) předcházení vzniku odpadů, b) příprava k opětovnému použití, c) recyklace, d) jiné využití (např. energetické), e) odstranění (skládka, spalování bez energetického využití)."
+  },
+  {
+    id: 112,
+    category: "Odpadové hospodářství",
+    question: "Co je komunální odpad?",
+    options: [
+      "Pouze odpad ze spaloven",
+      "Veškerý odpad vznikající na území obce při činnosti fyzických osob (odpad z domácností, obchodů, restaurací, objemový odpad, tuhý odpad z veřejných prostranství)",
+      "Odpad pouze z továren",
+      "Pouze nebezpečný odpad"
+    ],
+    correct: 1,
+    explanation: "Komunální odpad = veškerý odpad vznikající na území obce při činnosti fyzických osob (mimo podnikatele). Zahrnuje odpad z domácností, obchodů, restaurací, objemový odpad (nábytek, ledničky), tuhý odpad z veřejných prostranství."
+  },
+  {
+    id: 113,
+    category: "Odpadové hospodářství",
+    question: "Co je nebezpečný odpad?",
+    options: [
+      "Pouze radioaktivní odpad",
+      "Odpad s jednou nebo více nebezpečnými vlastnostmi (výbušnost, hořlavost, toxicita, žíravost, infekčnost, karcinogenita, ekotoxicita atd.)",
+      "Pouze odpad z chemičky",
+      "Odpad starší 10 let"
+    ],
+    correct: 1,
+    explanation: "Nebezpečný odpad vykazuje jednu nebo více nebezpečných vlastností: výbušnost, oxidační schopnost, hořlavost, dráždivost, škodlivost zdraví, toxicita, karcinogenita, žíravost, infekčnost, teratogenita, mutagenita, ekotoxicita a další."
+  },
+  {
+    id: 114,
+    category: "Odpadové hospodářství",
+    question: "Uveďte příklady nebezpečného odpadu.",
+    options: [
+      "Sklo, papír, biologický odpad",
+      "Vyjetý olej, zářivky, odpadní kyseliny, odpadní barvy, ředidla, zdravotnický odpad, znečištěné hadry",
+      "Suť, dřevo, zemina",
+      "Pneumatiky a textil"
+    ],
+    correct: 1,
+    explanation: "Nebezpečné odpady: vyjetý olej, zářivky a výbojky, znečištěné hadry, plechovky od barev, odpadní kyseliny, ředidla, barvy, zdravotnický odpad, průmyslový odpad, vyřazené chemikálie, baterie."
+  },
+  {
+    id: 115,
+    category: "Odpadové hospodářství",
+    question: "Co znamená BAT?",
+    options: [
+      "Bezpečnostní atomová technologie",
+      "Best Available Techniques — nejlepší dostupné techniky; standardy používané při vydávání integrovaného povolení (IPPC) pro průmyslové provozy",
+      "Biologicky aktivní toxiny",
+      "Balíček administrativních termínů"
+    ],
+    correct: 1,
+    explanation: "BAT = Best Available Techniques = nejlepší dostupné techniky. Slouží jako reference při vydávání integrovaného povolení (IPPC) — průmyslový provoz musí splňovat parametry odpovídající BAT pro minimalizaci dopadů na životní prostředí."
+  },
+  {
+    id: 116,
+    category: "Odpadové hospodářství",
+    question: "Co znamená zkratka IPPC?",
+    options: [
+      "Integrated Pollution Prevention and Control — integrované povolení pro průmyslové provozy z hlediska prevence znečišťování",
+      "International Pollution Prevention Code",
+      "Industrial Power Plant Center",
+      "International Plastic Production Council"
+    ],
+    correct: 0,
+    explanation: "IPPC = Integrated Pollution Prevention and Control = integrované povolení vydávané průmyslovým provozům. Stanovuje podmínky provozu z hlediska ochrany všech složek ŽP (ovzduší, voda, odpady) na základě BAT."
+  },
+  {
+    id: 117,
+    category: "Odpadové hospodářství",
+    question: "Co je LCA?",
+    options: [
+      "Local Chemical Authority",
+      "Low Cost Application",
+      "Life Cycle Assessment — posuzování životního cyklu výrobku z hlediska dopadů na životní prostředí ve všech fázích (od těžby surovin po likvidaci)",
+      "Limit Concentration Analysis"
+    ],
+    correct: 2,
+    explanation: "LCA (Life Cycle Assessment) = posuzování životního cyklu. Systematická metoda hodnotící environmentální dopady výrobku/služby ve všech fázích — od těžby surovin přes výrobu, spotřebu až po likvidaci. Provádí se podle mezinárodních norem."
+  },
+  {
+    id: 118,
+    category: "Odpadové hospodářství",
+    question: "Co je upcyklace?",
+    options: [
+      "Zvyšování ceny odpadu",
+      "Proces přeměňování odpadového materiálu nebo nepotřebných produktů v nové materiály či produkty vyšší kvality („druhotné zušlechtění“)",
+      "Doprava odpadu z kopce",
+      "Recyklace pouze plastů"
+    ],
+    correct: 1,
+    explanation: "Upcyklace = přeměna odpadu nebo nepotřebných produktů v nové materiály nebo výrobky lepší kvality, než byl původní vstup. „Druhotné zušlechtění“."
+  },
+  {
+    id: 119,
+    category: "Odpadové hospodářství",
+    question: "Co je rozdíl mezi shromažďováním a skladováním odpadu?",
+    options: [
+      "Žádný — jsou to synonyma",
+      "Shromažďování = krátkodobé soustřeďování odpadu v místě jeho vzniku. Skladování = přechodné soustřeďování v jiném místě určeném zařízení (max. 3 roky před využitím / 1 rok před odstraněním)",
+      "Shromažďování je pouze pro nebezpečné, skladování pro běžné",
+      "Skladování probíhá pouze v zimě"
+    ],
+    correct: 1,
+    explanation: "Shromažďování = krátkodobé soustřeďování odpadů v místě jejich vzniku. Skladování = přechodné soustřeďování v zařízení k tomu určeném po dobu max. 3 let před využitím nebo 1 roku před odstraněním. Rozdíl je především v místě."
+  },
+  {
+    id: 120,
+    category: "Odpadové hospodářství",
+    question: "Co je skládka?",
+    options: [
+      "Technické zařízení pro ukládání (uložení) odpadů",
+      "Krátkodobé soustřeďování v místě vzniku",
+      "Recyklační centrum",
+      "Spalovna komunálního odpadu"
+    ],
+    correct: 0,
+    explanation: "Skládka je technické zařízení (stavba) určené pro trvalé ukládání odpadů. Liší se od shromažďování a skladování, která jsou jen dočasná."
+  },
+  {
+    id: 121,
+    category: "Odpadové hospodářství",
+    question: "Co označuje hvězdička (*) nebo „N“ u katalogového čísla odpadu?",
+    options: [
+      "Že odpad je organický",
+      "Že se jedná o nebezpečný odpad",
+      "Že odpad pochází z dopravy",
+      "Že odpad je možné recyklovat"
+    ],
+    correct: 1,
+    explanation: "V katalogu odpadů (vyhláška č. 93/2016 Sb.) je za šestimístným číslem odpadu uvedeno označení N (nebo hvězdička *) pro nebezpečný odpad, a O pro ostatní (běžný) odpad."
+  },
+  {
+    id: 122,
+    category: "Odpadové hospodářství",
+    question: "Jak je strukturováno katalogové číslo odpadu?",
+    options: [
+      "Pouze jedno dvojčíslí",
+      "Šestimístné číslo: první dvojčíslí = hlavní skupina (odvětví), druhé = podskupina (procesy), třetí = druh odpadu; značení je společné pro celou EU",
+      "Datum vzniku",
+      "GPS souřadnice skládky"
+    ],
+    correct: 1,
+    explanation: "Katalogové číslo má šest číslic ve struktuře XX YY ZZ: první dvojčíslí udává hlavní skupinu (odvětví), druhé podskupinu (procesy), třetí konkrétní druh odpadu. Značení je společné pro celou EU."
+  },
+  {
+    id: 123,
+    category: "Odpadové hospodářství",
+    question: "Co znamená zkratka BRKO?",
+    options: [
+      "Biologicky rozložitelný komunální odpad",
+      "Brigádní recyklační kovový obal",
+      "Belgická regulace komerčního odpadu",
+      "Brněnský recyklační koordinátor odpadu"
+    ],
+    correct: 0,
+    explanation: "BRKO = biologicky rozložitelné komunální odpady. Patří sem např. odpady z údržby zahrad, kuchyňský odpad. Omezování ukládání BRKO na skládky je cílem evropské i české legislativy."
+  },
+  {
+    id: 124,
+    category: "Odpadové hospodářství",
+    question: "Co znamená zkratka SKO?",
+    options: [
+      "Spalovna komunálního odpadu",
+      "Směsný komunální odpad",
+      "Sklokeramický odpad",
+      "Stavební komunální odbor"
+    ],
+    correct: 1,
+    explanation: "SKO = směsný komunální odpad — netříděná část komunálního odpadu, která zbývá po vytřídění papíru, plastů, skla, kovů, BRKO atd."
+  },
+  {
+    id: 125,
+    category: "Odpadové hospodářství",
+    question: "Co znamená zkratka TAP?",
+    options: [
+      "Tříděný alternativní papír",
+      "Tuhé alternativní palivo — palivo vyrobené z plastů a jiných nerecyklovatelných odpadů, využívané v teplárnách nebo cementárnách",
+      "Toxické anorganické polymery",
+      "Termofyzikální analýza paliva"
+    ],
+    correct: 1,
+    explanation: "TAP = tuhé alternativní palivo. Vyrábí se z plastů a jiných nerecyklovatelných odpadů, používá se v teplárnách a cementárnách. Slouží k využití energetické hodnoty odpadu, který nelze materiálově recyklovat."
+  },
+  {
+    id: 126,
+    category: "Odpadové hospodářství",
+    question: "Co je primární a sekundární odpad v průmyslu?",
+    options: [
+      "Primární = od dětí, sekundární = od dospělých",
+      "Primární vzniká přímo z technologického výrobního procesu (lze získat druhotné suroviny), sekundární při pomocných operacích (čištění, doprava, balení) s nižší koncentrací složek",
+      "Primární = nebezpečný, sekundární = běžný",
+      "Žádný rozdíl"
+    ],
+    correct: 1,
+    explanation: "Primární odpad vzniká z hlavního technologického procesu — lze z něj často získat druhotné suroviny. Sekundární odpad vzniká při pomocných operacích (čištění, údržba, doprava, balení) a má obvykle nižší koncentraci složek, hůře se zpracovává."
+  },
+  {
+    id: 127,
+    category: "Odpadové hospodářství",
+    question: "Co je princip minimalizace odpadů?",
+    options: [
+      "Pouze zlevnění odpadu",
+      "Snižování celkového množství (kvantitativní) a snižování obsahu škodlivých a nebezpečných látek v odpadech (kvalitativní); maximální využití produktů a odpadů jako druhotných surovin",
+      "Skládkování všech odpadů",
+      "Spalování všeho"
+    ],
+    correct: 1,
+    explanation: "Minimalizace odpadů má kvantitativní hledisko (snižování množství) a kvalitativní hledisko (snížení škodlivin). Způsoby: primární (efektivní využití produktů, minimální spotřeba energií), sekundární (maximální využití odpadů jako druhotných surovin)."
+  },
+  {
+    id: 128,
+    category: "Odpadové hospodářství",
+    question: "Co je R-kód R3 v zákoně o odpadech?",
+    options: [
+      "Skládkování",
+      "Recyklace nebo zpětné získávání organických látek (kromě rozpouštědel), včetně kompostování a jiných biologických procesů",
+      "Vypouštění do moře",
+      "Použití jako palivo"
+    ],
+    correct: 1,
+    explanation: "R-kódy označují způsoby využití odpadů. R3 = recyklace nebo zpětné získávání organických látek (kromě rozpouštědel), včetně kompostování a jiných biologických procesů. R1 = energetické využití, R4 = recyklace kovů, R5 = ostatní anorganické materiály atd."
+  },
+  {
+    id: 129,
+    category: "Odpadové hospodářství",
+    question: "Co je R-kód R1?",
+    options: [
+      "Skládkování v úrovni terénu",
+      "Využití odpadu jako paliva nebo jiným způsobem k výrobě energie (energetické využití)",
+      "Regenerace olejů",
+      "Aplikace do půdy"
+    ],
+    correct: 1,
+    explanation: "R1 = využití odpadu způsobem obdobným jako paliva nebo jiným způsobem k výrobě energie (energetické využití — např. v ZEVO). R-kódy R1–R13 jsou způsoby využití odpadů. D-kódy D1–D15 jsou způsoby odstranění."
+  },
+  {
+    id: 130,
+    category: "Odpadové hospodářství",
+    question: "Co je D-kód D1?",
+    options: [
+      "Energetické využití",
+      "Ukládání v úrovni nebo pod úrovní terénu (skládkování)",
+      "Recyklace papíru",
+      "Spalování s rekuperací tepla"
+    ],
+    correct: 1,
+    explanation: "D-kódy označují způsoby odstranění odpadů. D1 = ukládání v úrovni nebo pod úrovní terénu (skládkování). D10 = spalování na pevnině (bez energetického využití). D11 = spalování na moři atd."
+  },
+  {
+    id: 131,
+    category: "Odpadové hospodářství",
+    question: "Co je EIA?",
+    options: [
+      "Environmental Impact Assessment — posuzování vlivů na životní prostředí (proces hodnocení vlivů záměrů a projektů)",
+      "European Industrial Association",
+      "Emisní index aerosolů",
+      "Environmental Investment Account"
+    ],
+    correct: 0,
+    explanation: "EIA (Environmental Impact Assessment) = proces posuzování vlivu záměru (např. stavba dálnice, továrny) na životní prostředí. Stanovuje předpokládané dopady na složky ŽP a navrhuje opatření k jejich zmírnění."
+  },
+
+  // ========== RECYKLACE ==========
+  {
+    id: 132,
+    category: "Recyklace",
+    question: "Co je recyklace?",
+    options: [
+      "Pouze třídění odpadu",
+      "Způsob využití odpadů, při kterém je odpad zpracován na nové výrobky, materiály nebo látky; navrácení materiálu zpět do výrobního cyklu",
+      "Skládkování odpadu",
+      "Spalování odpadu"
+    ],
+    correct: 1,
+    explanation: "Recyklace = způsob využití odpadu, při kterém je odpad zpracován na nové výrobky, materiály nebo látky. Materiál se vrací zpět do výrobního cyklu. Je to nejvýznamnější forma materiálového využití odpadů."
+  },
+  {
+    id: 133,
+    category: "Recyklace",
+    question: "Proč nelze papír recyklovat donekonečna?",
+    options: [
+      "Protože by zbytečně rušil výrobce",
+      "Opakovanou recyklací se zkracují celulózová vlákna, čímž recyklát ztrácí kvalitu (papír lze recyklovat průměrně 5–7krát)",
+      "Protože papír je nebezpečný odpad",
+      "Protože reaguje s vodou"
+    ],
+    correct: 1,
+    explanation: "Při každé recyklaci se zkracují celulózová vlákna, recyklát ztrácí pevnost a kvalitu. Papír lze recyklovat průměrně 5–7krát, pak je nutné přidat čerstvou celulózu z dřeva."
+  },
+  {
+    id: 134,
+    category: "Recyklace",
+    question: "Jaké jsou hlavní způsoby zhodnocení odpadních plastů?",
+    options: [
+      "Pouze skládkování",
+      "Materiálová recyklace (přetavení na nový výrobek), surovinová recyklace (chemický rozklad — pyrolýza, depolymerace, hydrolýza), energetické zhodnocení (spalování s využitím tepla)",
+      "Pouze chemická oxidace",
+      "Pouze drcení"
+    ],
+    correct: 1,
+    explanation: "Tři způsoby zhodnocení plastů: 1. materiálová recyklace (přetavení), 2. surovinová/chemická (pyrolýza, depolymerace, hydrolýza — návrat na monomery/základní suroviny), 3. energetické využití (spalování s využitím tepla)."
+  },
+  {
+    id: 135,
+    category: "Recyklace",
+    question: "Co je Bottle-to-Bottle (B2B) recyklace PET?",
+    options: [
+      "Recyklace skleněných lahví",
+      "Recyklace PET lahví zpět na vlákna nebo nové PET lahve potravinářské kvality — nezbytný extrémně čistý vstupní materiál, drcení, praní, tavení (~280 °C), filtrace přes keramický filtr",
+      "Recyklace lahví na cement",
+      "Recyklace plechovek"
+    ],
+    correct: 1,
+    explanation: "B2B recyklace = recyklace PET lahví zpět na nové PET lahve (potravinářské kvality). Vyžaduje extrémně čistý vstupní materiál: vytřídění, rozdrcení, praní, sušení, tavení při ~280 °C, filtrace přes keramický filtr pod vysokým tlakem."
+  },
+  {
+    id: 136,
+    category: "Recyklace",
+    question: "Jak se recyklují pneumatiky?",
+    options: [
+      "Pouze skládkováním",
+      "Drcením vznikne ocel (~10 %), polyamidové kordy (~34 %) a pryžová drť (~56 %); pneumatiky lze také protektorovat (prodloužení životnosti) nebo energeticky využít",
+      "Vařením",
+      "Rozpouštěním v kyselině"
+    ],
+    correct: 1,
+    explanation: "Drcení pneumatik dává ocel (~10 %), polyamidové kordy (~34 %) a pryžovou drť (~56 %). Pryžovou drť lze přidat do směsí kaučuku (max ~10 %), využít v termoplastech nebo jako plnivo. Protektorování prodlužuje životnost (osobní 1×, autobus 3×, nákladní 4×, letadla až 8×)."
+  },
+  {
+    id: 137,
+    category: "Recyklace",
+    question: "Co je protektorování pneumatik?",
+    options: [
+      "Opětovné použití/obnovení pneumatiky nanesením nové běhounové vrstvy — prodloužení životnosti, nikoli recyklace v užším slova smyslu",
+      "Spalování pneumatik",
+      "Drcení pneumatik",
+      "Nákup nových pneumatik"
+    ],
+    correct: 0,
+    explanation: "Protektorování je obnovení opotřebované pneumatiky nanesením nové běhounové vrstvy. Jedná se o prodloužení životnosti spíše než o recyklaci. Limity: osobní auta 1×, autobusy 3×, nákladní 4×, podvozky letadel až 8×."
+  },
+  {
+    id: 138,
+    category: "Recyklace",
+    question: "Kolikrát lze sklo recyklovat?",
+    options: [
+      "Maximálně 3×",
+      "Sklo lze recyklovat ze 100 %, prakticky neomezeně — skleněné střepy jsou významnou složkou sklářského kmene (až 40 %)",
+      "Pouze jednou",
+      "Maximálně 7×"
+    ],
+    correct: 1,
+    explanation: "Sklo lze recyklovat ze 100 % a prakticky neomezeně. Skleněné střepy tvoří až 40 % sklářské vsázky a snižují spotřebu energie na tavení (1 % střepů → úspora ~0,3 % energie). Problémem je třídění podle barev a čistota."
+  },
+  {
+    id: 139,
+    category: "Recyklace",
+    question: "Které materiály lze podle skript recyklovat „nekonečně“ (bez ztráty kvality)?",
+    options: [
+      "Papír a textil",
+      "Sklo a kovy",
+      "Plasty",
+      "Dřevo a guma"
+    ],
+    correct: 1,
+    explanation: "Sklo a kovy lze recyklovat opakovaně bez ztráty kvality („nekonečně“). Papír nelze — celulózová vlákna se zkracují (max 5–7× recyklace). Plasty také mají omezenou recyklovatelnost (degradace polymeru)."
+  },
+  {
+    id: 140,
+    category: "Recyklace",
+    question: "Jak se recyklují olověné akumulátory (autobaterie)?",
+    options: [
+      "Vyhozením na skládku",
+      "Drcení → oddělení kyseliny → hydrodynamické oddělení polypropylenu → tavení olověného odpadu v šachtové peci → rafinace olova → dohořívání plynů s organikami nad 900 °C",
+      "Spálením v ZEVO",
+      "Rozpuštěním ve vodě"
+    ],
+    correct: 1,
+    explanation: "Recyklace olověných akumulátorů: drcení → oddělení kyseliny (H₂SO₄) → hydrodynamické oddělení PP/PE → tavení olověného odpadu (oxidy, sírany) v šachtové peci → rafinace surového Pb → dohoření organických plynů a CO v dohořívací komoře nad 900 °C."
+  },
+  {
+    id: 141,
+    category: "Recyklace",
+    question: "Jak probíhá recyklace autovraků?",
+    options: [
+      "Skládkováním",
+      "Buď drcením (šrédrování) celého vraku + magnetické a další třídění kovů, nebo ruční demontáží součástí pro opětovné použití/recyklaci",
+      "Pouze spálením",
+      "Rozpuštěním v ředidle"
+    ],
+    correct: 1,
+    explanation: "Autovraky se recyklují drcením (celý vrak je rozdrcen na ~10 cm kousky, v separátorech se tříděno na kovové/nekovové, magnetická separace ocelových dílů) nebo ruční demontáží součástí pro opětovné použití/recyklaci. Vrak bez kapalin už není teoreticky nebezpečný odpad."
+  },
+  {
+    id: 142,
+    category: "Recyklace",
+    question: "Jaké jsou způsoby surovinového (chemického) zhodnocení plastů?",
+    options: [
+      "Drcení, mletí, lisování",
+      "Pyrolýza (tepelný rozklad bez O₂), depolymerace (rozklad na monomery), hydrolýza (rozklad ve vodním prostředí za vyšších T a p)",
+      "Pouze spalování",
+      "Chlorace a ozonizace"
+    ],
+    correct: 1,
+    explanation: "Surovinové (chemické) zhodnocení plastů: pyrolýza (rozklad bez kyslíku, produkty plyn + uhlovodíky), depolymerace (štěpení na monomery, vhodné pro PS, polyakryláty), hydrolýza (rozklad ve vodním prostředí, vhodné pro polyestery, polyamidy, PU)."
+  },
+  {
+    id: 143,
+    category: "Recyklace",
+    question: "Jaké jsou hlavní problémy recyklace v praxi?",
+    options: [
+      "Pouze legislativa",
+      "Finanční rentabilita (recyklace dražší než nová surovina), technologické (recyklát nedosáhne kvality), tržní (nedostatek poptávky po recyklátu), zátěž pro ŽP (recyklace může být horší než nový materiál)",
+      "Lidé to neumějí",
+      "Žádné problémy"
+    ],
+    correct: 1,
+    explanation: "Hlavní bariéry recyklace: 1) finanční (recyklát dražší než primární materiál), 2) technologické (recyklát nedosáhne kvality, málo recyklačních kapacit), 3) tržní (přebytek odpadního materiálu, malá poptávka po recyklátech), 4) environmentální (recyklace může být horší pro ŽP než výroba z primární suroviny)."
+  },
+  {
+    id: 144,
+    category: "Recyklace",
+    question: "Jak rozlišujeme polymerní odpady podle původu?",
+    options: [
+      "Modré, žluté, červené",
+      "Vratný/technologický (z výroby — zmetky, odřezky), průmyslový (z více operací), uživatelský (po upotřebení výrobku)",
+      "Jen průmyslový",
+      "Pouze potravinářský"
+    ],
+    correct: 1,
+    explanation: "Polymerní odpady dělíme na: vratný/technologický (vzniká při výrobě, známé složení), průmyslový (z více technologických operací), uživatelský (po upotřebení výrobku spotřebitelem)."
+  },
+  {
+    id: 145,
+    category: "Recyklace",
+    question: "Jaké jsou způsoby třídění plastů ve velkém?",
+    options: [
+      "Pouze ručně",
+      "Vzduchem (dvojice plastů), pomocí hydrocyklónu (velké objemy komunálního odpadu), flotací (lehčí polyolefiny zůstanou na povrchu)",
+      "Magnetickou separací",
+      "Pouze chlorací"
+    ],
+    correct: 1,
+    explanation: "Plasty se třídí podle hustoty a rozpustnosti. Třídění vzduchem (max 2 typy plastů, separace polyetylénu), hydrocyklón (velká množství komunálního odpadu), flotace (polyolefiny zůstanou nahoře — separace většiny plastů z KO)."
+  },
+
+  // ========== SKLÁDKOVÁNÍ A LIKVIDACE ==========
+  {
+    id: 146,
+    category: "Skládkování a likvidace",
+    question: "Jaké jsou typy skládek podle technického zabezpečení (S-IO, S-OO, S-NO)?",
+    options: [
+      "S-IO inertní (beton, sklo, dřevo, asfalt, keramika), S-OO ostatní (vč. speciálních nádob s nebezpečným), S-NO nebezpečný (barvy, oleje, pesticidy, léky, chemikálie)",
+      "S-IO ovzduší, S-OO obecné, S-NO nepoužitelné",
+      "S-IO impregnované, S-OO obalové, S-NO normální",
+      "Žádné dělení neexistuje"
+    ],
+    correct: 0,
+    explanation: "Skládky podle technického zabezpečení: S-IO = inertní odpad (beton, cihla, kámen, sklo, dřevo, asfalt, keramika, písek, jíl), S-OO = ostatní odpad (kromě toho mohou být ve speciálních nádobách i nebezpečné), S-NO = nebezpečný odpad (barvy, lepidla, rozpouštědla, oleje, pesticidy, léky, chemikálie)."
+  },
+  {
+    id: 147,
+    category: "Skládkování a likvidace",
+    question: "Co jsou průsakové vody ze skládky?",
+    options: [
+      "Voda potoka pod skládkou",
+      "Výtoky (výluhy) z tělesa skládky — hlavním zdrojem jsou srážky; zpracovávají se s čistírenskými kaly, koagulačními činidly, oxidačními činidly nebo (pokud netoxické) rozstřikováním po louce jako biofiltr",
+      "Voda použitá při výstavbě",
+      "Voda z místních studní"
+    ],
+    correct: 1,
+    explanation: "Průsakové vody jsou výtoky/výluhy z tělesa skládky — hlavním zdrojem jsou srážky, které procházejí odpady a vyplavují rozpustné látky. Zpracování: společně s čistírenskými kaly, fyzikálně-chemicky (koagulace, oxidace), případně rozstřikování po louce (max 40–50 m³/ha) jako biofiltr."
+  },
+  {
+    id: 148,
+    category: "Skládkování a likvidace",
+    question: "Jaké jsou fáze vzniku skládkových plynů?",
+    options: [
+      "Pouze jedna fáze",
+      "Aerobní → anaerobní nemethanogenní (kyselinotvorné kvašení) → anaerobní methanogenní nestabilizované → anaerobní methanogenní stabilizované",
+      "Plyny vůbec nevznikají",
+      "Pouze methanová a propanová"
+    ],
+    correct: 1,
+    explanation: "Skládkové plyny vznikají v několika fázích: 1) aerobní (krátká počáteční), 2) anaerobní nemethanogenní (kyselinotvorné kvašení — produkce alifatických kyselin), 3) anaerobní methanogenní nestabilizované (rozvoj methanogenů), 4) anaerobní methanogenní stabilizované (převažují methanogeny, hlavní produkce metanu)."
+  },
+  {
+    id: 149,
+    category: "Skládkování a likvidace",
+    question: "Jaké jsou způsoby rekultivace skládky?",
+    options: [
+      "Technická (urovnání povrchu, svahování, převrstvení ornicí), biologická (biologická a agrotechnická opatření, tvorba nové půdní vrstvy), účelová (úprava pro sport, zemědělství, les)",
+      "Pouze biologická",
+      "Pouze technická",
+      "Žádná rekultivace se nedělá"
+    ],
+    correct: 0,
+    explanation: "Rekultivace skládky má tři druhy: 1) technická (urovnání povrchu, svahování, převrstvení ornicí), 2) biologická (agrotechnická opatření, tvorba půdní vrstvy), 3) účelová (úprava pro rekreaci, sport, zemědělství, lesnické využití — 30–60 cm ornice pro zemědělství, 60–100 cm pro les)."
+  },
+  {
+    id: 150,
+    category: "Skládkování a likvidace",
+    question: "Co je stabilizace odpadu?",
+    options: [
+      "Pouze chlazení",
+      "Soubor fyzikálně-chemických a chemických procesů vedoucích k zamezení nebo zpomalení vyluhovatelnosti škodlivých látek do prostředí; přeměna odpadu na nerozpustný produkt",
+      "Spálení odpadu",
+      "Rozpouštění ve vodě"
+    ],
+    correct: 1,
+    explanation: "Stabilizace = soubor fyzikálně-chemických a chemických procesů, které zabraňují nebo zpomalují vyluhovatelnost škodlivých látek do prostředí. Odpad se přemění na nerozpustný produkt nebo se zachytí na vhodný sorbent."
+  },
+  {
+    id: 151,
+    category: "Skládkování a likvidace",
+    question: "Co je solidifikace odpadu?",
+    options: [
+      "Spalování",
+      "Převedení stabilizovaných (případně původních) odpadů do pevné formy s dobrými fyzikálně-mechanickými vlastnostmi (pevnost v tlaku, malá propustnost) pomocí matrice z anorganické nebo organické inertní látky",
+      "Drcení odpadu",
+      "Vyplachování"
+    ],
+    correct: 1,
+    explanation: "Solidifikace = převedení odpadu (plynného, kapalného nebo pevného) do pevné formy pomocí matrice (anorganické nebo organické inertní látky). Cíl: dobré mechanické vlastnosti pro bezpečný transport a uložení. Liší se od stabilizace tím, že primárně řeší fyzikální formu."
+  },
+  {
+    id: 152,
+    category: "Skládkování a likvidace",
+    question: "Co je cementace (jako metoda solidifikace odpadu)?",
+    options: [
+      "Pokovení železem",
+      "Solidifikace odpadu pomocí cementové matrice — odpad se smísí s cementem a kaše se odlévá do forem; vhodné pro popílek a odvodněné kaly z ČOV",
+      "Cementování zubů",
+      "Mazání ozubených kol"
+    ],
+    correct: 1,
+    explanation: "Cementace = solidifikace, kdy se odpad smísí s cementem a vodou, kaše se odlévá do forem. Vhodná pro anorganické materiály (popílek ze spalování, odvodněné kaly z ČOV). Provádí se za normální teploty s běžnými zařízeními."
+  },
+  {
+    id: 153,
+    category: "Skládkování a likvidace",
+    question: "Co je vitrifikace odpadu?",
+    options: [
+      "Skleněná dezinfekce",
+      "Převedení (anorganických) odpadů na sklo — odpad se vytaví se sklotvornými látkami; výrobky: dlaždice, obklady, potrubí, střešní krytiny",
+      "Rozdrcení skla",
+      "Bělení skla"
+    ],
+    correct: 1,
+    explanation: "Vitrifikace = převedení anorganických odpadů (typicky produktů spalování) na sklo tavením se sklotvornými látkami. Vyrobí se stavební díly: dlaždice, obklady, potrubí, střešní krytiny. Jedna z metod solidifikace."
+  },
+  {
+    id: 154,
+    category: "Skládkování a likvidace",
+    question: "Co je bitumenace?",
+    options: [
+      "Smísení odpadu s roztavenou hmotou (asfaltová živice, kamenouhelný dehet, síra apod.) za zvýšených teplot — vhodné pro fixaci kalů a kapalných koncentrátů, použití jako podkladové vrstvy, izolace",
+      "Bělení odpadu",
+      "Rozpouštění v benzínu",
+      "Vaření v páře"
+    ],
+    correct: 0,
+    explanation: "Bitumenace = solidifikace smícháním odpadu s roztavenou hmotou (bitumenovou/asfaltovou živicí, kamenouhelným dehtem, sírou). Vhodná pro fixaci kalů a kapalných koncentrátů. Produkt má menší objem a nižší vyluhovatelnost než cementace. Použití jako podkladové štěrkové koberce, izolační vrstvy."
+  },
+  {
+    id: 155,
+    category: "Skládkování a likvidace",
+    question: "Jaký je rozdíl mezi spalováním a pyrolýzou?",
+    options: [
+      "Žádný",
+      "Spalování = rozklad za přístupu kyslíku s plamenem (vznik CO₂, H₂O, popel). Pyrolýza = tepelný rozklad organických látek bez přístupu kyslíku (vznik pyrolýzního plynu, oleje a uhlovodíkového zbytku), žádné toxické emise",
+      "Spalování je pomalejší",
+      "Pyrolýza je s vodou, spalování bez"
+    ],
+    correct: 1,
+    explanation: "Spalování probíhá za přístupu kyslíku — rozklad organických látek na CO₂, H₂O, popel s vývojem tepla. Pyrolýza = tepelný rozklad bez přístupu kyslíku — vznikají pyrolýzní plyn (H₂, CO, CH₄), olej (kapalný produkt) a uhlovodíkový zbytek. Bez toxických emisí, produkuje více energie, než spotřebuje."
+  },
+  {
+    id: 156,
+    category: "Skládkování a likvidace",
+    question: "Jaké pochody probíhají při spalování odpadu (v posloupnosti)?",
+    options: [
+      "Pouze hoření",
+      "1) Předsoušení (~100 °C), 2) odplyňování (200–600 °C — vznik hořlavých plynů), 3) zapálení a hoření plynů a polokoksu (500–1100 °C), 4) vyhořívání pod teplotou tavení popela (~1200 °C)",
+      "1) Sušení, 2) chlazení, 3) zmrazování",
+      "Pouze odplyňování"
+    ],
+    correct: 1,
+    explanation: "Fáze spalování odpadu: 1) předsoušení (sálání plamenem + horký vzduch pod rošt, ~100 °C), 2) odplyňování (ohřev na 200–600 °C — vznik hořlavých plynů reakcí O₂ s uhlovodíky), 3) zapálení (vznik místních ložisek hoření, teplota uvnitř lože 500–800 °C), 4) hoření plynů a polokoksu (1000–1100 °C), 5) vyhořívání pod teplotou tavení popela (~1200 °C) s přebytkem vzduchu."
+  },
+  {
+    id: 157,
+    category: "Skládkování a likvidace",
+    question: "Které druhy spalovacích pecí používaných na ZEVO/spalovny?",
+    options: [
+      "Pouze litinové pece",
+      "Roštové pece (vhodné pro komunální), rotační pece (tuhé i kapalné), muflové (zdravotnické), etážové (kaly), fluidní (kaly), plazmové hořáky",
+      "Sklářské pece",
+      "Domácí krby"
+    ],
+    correct: 1,
+    explanation: "Typy spalovacích pecí: roštové (vhodné pro komunální odpad, pohyblivé/pevné rošty), rotační (tuhé i kapalné odpady, mírný sklon ~7°), muflové (periodické, zdravotnický odpad), etážové (kaly), fluidní (kaly, tekuté odpady — drcení nutné), rotační cementové (nebezpečné odpady), plazmové (rozštěpení ionizací nad 4000 °C)."
+  },
+
+  // ========== ZEVO A ENERGETICKÉ VYUŽITÍ ==========
+  {
+    id: 158,
+    category: "ZEVO a energetické využití",
+    question: "Co je ZEVO?",
+    options: [
+      "Zařízení na ekologické větrání odpadu",
+      "Zařízení na energetické využívání odpadů — spalovny komunálního odpadu s využitím tepelné energie pro výrobu tepla a elektřiny",
+      "Zařízení na expedici větších odpadů",
+      "Zařízení na ekonomické vyhodnocení odpadů"
+    ],
+    correct: 1,
+    explanation: "ZEVO = Zařízení na energetické využívání odpadů. Provádí spalování komunálního odpadu s využitím uvolněné tepelné energie pro výrobu tepla a elektřiny. V Čechách: ZEVO Malešice (Praha), Termizo Liberec, ZEVO Plzeň, SAKO Brno."
+  },
+  {
+    id: 159,
+    category: "ZEVO a energetické využití",
+    question: "Vyjmenujte ZEVO v ČR.",
+    options: [
+      "Pouze ZEVO Praha",
+      "ZEVO Malešice (Praha), Termizo Liberec, ZEVO Plzeň, SAKO Brno",
+      "ZEVO Pardubice, Hradec Králové, Olomouc",
+      "Žádné, v ČR nejsou"
+    ],
+    correct: 1,
+    explanation: "V Čechách jsou 4 zařízení na energetické využití odpadů: ZEVO Malešice (Praha), Termizo Liberec, ZEVO Plzeň a SAKO Brno."
+  },
+  {
+    id: 160,
+    category: "ZEVO a energetické využití",
+    question: "Jaké jsou hlavní výhody energetického využití odpadu (ZEVO)?",
+    options: [
+      "Pouze nízká cena",
+      "Využití tepelné energie pro výrobu tepla a elektřiny, redukce hmotnosti odpadu na 25 % a objemu o 90 %, úspora primárních zdrojů, separace kovů ze škváry, dokonalé vyhoření, hygienické zabezpečení",
+      "Tichý provoz",
+      "Žádné výhody"
+    ],
+    correct: 1,
+    explanation: "Výhody ZEVO: výroba tepla i elektřiny, redukce hmotnosti na 25 % a objemu o 90 % původních hodnot, úspora primárních zdrojů, dokonalé vyhoření, nízký zbytek organiky ve škváře (1–5 %), oddělení kovů, hygienické zabezpečení, rychlá likvidace, méně skládek."
+  },
+  {
+    id: 161,
+    category: "ZEVO a energetické využití",
+    question: "Hlavní nevýhody energetického využití odpadu v ZEVO?",
+    options: [
+      "Vysoké investiční i provozní náklady, kvalifikovaná obsluha, obtížně odstranitelné některé škodlivé plyny, vznik spalin",
+      "Žádné nevýhody",
+      "Levné palivo",
+      "Vysoká produkce odpadu"
+    ],
+    correct: 0,
+    explanation: "Nevýhody ZEVO: vysoké investiční i provozní náklady, vyžaduje kvalifikovanou obsluhu, emise některých škodlivých plynů obtížně odstranitelné, speciální technologické zařízení, je sám zdrojem znečištění ovzduší (spaliny — proto se musí čistit)."
+  },
+  {
+    id: 162,
+    category: "ZEVO a energetické využití",
+    question: "Jaká je minimální teplota spalování v ZEVO a proč?",
+    options: [
+      "300 °C — pro úsporu energie",
+      "850 °C (resp. 1100 °C pro nebezpečný odpad) — pro úplné rozložení organiky, snížení dioxinů a furanů, dospálení CO",
+      "100 °C — aby se odpařila voda",
+      "Žádný požadavek"
+    ],
+    correct: 1,
+    explanation: "Minimální teplota ve spalovací komoře ZEVO je 850 °C po dobu min. 2 s (pro nebezpečný odpad nad 1 % chlorovaných látek 1100 °C). Důvod: úplné rozložení organických látek, omezení vzniku dioxinů a furanů, dospálení CO a uhlovodíků."
+  },
+  {
+    id: 163,
+    category: "ZEVO a energetické využití",
+    question: "Co jsou dioxiny a furany ve vztahu k ZEVO?",
+    options: [
+      "Druh pohonných hmot",
+      "Vysoce toxické chlorované organické sloučeniny, které mohou vznikat při nedokonalém spalování chlorem obsahujících odpadů; jejich tvorba se omezuje vysokou teplotou a rychlým chlazením spalin",
+      "Druh anorganických solí",
+      "Plynná paliva"
+    ],
+    correct: 1,
+    explanation: "Dioxiny a furany (PCDD/F) jsou vysoce toxické polychlorované organické sloučeniny, které mohou vznikat při spalování chlorem obsahujících materiálů (např. PVC). Vyhýbají se: vysoká teplota (> 850 °C), dostatečná doba zdržení a rychlé ochlazení spalin pod 200 °C."
+  },
+  {
+    id: 164,
+    category: "ZEVO a energetické využití",
+    question: "Proč se v ZEVO nespalují pneumatiky?",
+    options: [
+      "Pneumatiky jsou nehořlavé",
+      "Pneumatiky obsahují síru, kovy a další látky, které způsobují problémy se spalinami (SO₂, těžké kovy); navíc mají vysokou výhřevnost a komplikují stabilitu hoření. Mají vlastní recyklační cestu (drcení, protektorování, cementárny)",
+      "Pneumatiky se dají sníst",
+      "Spalovny pneumatik nejsou dostupné"
+    ],
+    correct: 1,
+    explanation: "Pneumatiky obsahují síru, ocelové kordy, polyamidy a další látky — způsobují problémy se spalinami (vyšší emise SO₂, kovů) a komplikují stabilitu procesu v ZEVO (vysoká výhřevnost). Mají vlastní cestu — drcení, protektorování, cementárny."
+  },
+  {
+    id: 165,
+    category: "ZEVO a energetické využití",
+    question: "Co tvoří produkty spalování v ZEVO (kromě tepla)?",
+    options: [
+      "Pouze popel",
+      "Spaliny (CO₂, vodní pára, NOx, SO₂, HCl, prach), škvára (1–5 % organického zbytku), popílek z elektroodlučovačů a energosádrovec (z vápencové vypírky)",
+      "Pouze tekutý kov",
+      "Pouze dehet"
+    ],
+    correct: 1,
+    explanation: "Produkty spalování v ZEVO: spaliny (CO₂, H₂O, malé množství NOx, SO₂, HCl, prachové částice, stopově dioxiny/furany), škvára (1–5 % organického zbytku, lze separovat kovy), popílek z elektrostatických odlučovačů (často nebezpečný odpad), energosádrovec z vápencové vypírky."
+  },
+  {
+    id: 166,
+    category: "ZEVO a energetické využití",
+    question: "Jaké formy energie získává ZEVO z odpadu a jak je využívá?",
+    options: [
+      "Pouze elektřinu pro vlastní spotřebu",
+      "Tepelnou energii — kombinovaná výroba tepla (pára → centrální zásobování teplem města) a elektřiny (parní turbína → elektřina do sítě)",
+      "Mechanickou energii pro výrobu nábytku",
+      "Atomovou energii"
+    ],
+    correct: 1,
+    explanation: "ZEVO uvolňuje tepelnou energii ze spalovacího procesu — využívá se kogeneračně k výrobě tepla (pára pro centrální zásobování teplem) a elektřiny (parní turbína + generátor → elektřina do sítě)."
+  },
+
+  // ========== PRŮMYSL A ŽIVOTNÍ PROSTŘEDÍ ==========
+  {
+    id: 167,
+    category: "Průmysl a životní prostředí",
+    question: "Které průmyslové odvětví je dle skript silně zátěžové pro životní prostředí?",
+    options: [
+      "Pouze textilní",
+      "Těžební, energetický, výroba paliv, chemický, papírenský, metalurgický a strojírenský",
+      "Pouze sklářský",
+      "Pouze potravinářský"
+    ],
+    correct: 1,
+    explanation: "Silně zátěžová odvětví: těžební, energetický průmysl, výroba paliv, chemický, papírenský, metalurgický a strojírenský. Středně: stavební hmoty, textil, kožedělný, sklářský, keramický, potravinářský. Mírně: dřevozpracující, polygrafický, textilní."
+  },
+  {
+    id: 168,
+    category: "Průmysl a životní prostředí",
+    question: "Jaké jsou hlavní vlivy dopravy na životní prostředí?",
+    options: [
+      "Pouze hluk",
+      "Hluk, vibrace, exhalace, prašnost, nehody, znečištění vody, zábor půdy, psychické účinky",
+      "Žádné",
+      "Pouze CO₂"
+    ],
+    correct: 1,
+    explanation: "Vlivy dopravy na ŽP: hluk, vibrace a otřesy, exhalace (CO, NOx, uhlovodíky, prach), prašnost, nehody a havárie, znečištění vody, zábor zemědělské a lesní půdy, psychické účinky."
+  },
+  {
+    id: 169,
+    category: "Průmysl a životní prostředí",
+    question: "Jaká alternativní paliva se v dopravě uvádějí ve skriptech?",
+    options: [
+      "Pouze elektřina",
+      "Stlačený zemní plyn (CNG), zkapalněný ropný plyn (LPG), biopaliva (estery mastných kyselin FAME, bioethanol — např. E85, biopaliva II. generace z nepotravinářské biomasy), vodík",
+      "Pouze metanol",
+      "Žádná"
+    ],
+    correct: 1,
+    explanation: "Alternativní paliva v dopravě: plynná (CNG, LPG — i když LPG je vázán na ropu), biopaliva čistá (FAME estery, rostlinné oleje) nebo ve směsích (E85, směsná motorová nafta), biopaliva II. generace (z nepotravinářské biomasy — celulóza), vodík."
+  },
+  {
+    id: 170,
+    category: "Průmysl a životní prostředí",
+    question: "Co jsou biopaliva II. generace?",
+    options: [
+      "Biopaliva ze starých olejů",
+      "Biopaliva vyráběná z nepotravinářské biomasy (celulóza z dřevní hmoty nebo jiných rostlin) — neodebírají potravinářské plodiny",
+      "Geneticky modifikovaná paliva",
+      "Druhá várka FAME"
+    ],
+    correct: 1,
+    explanation: "Biopaliva II. generace se vyrábějí nikoli z potravinářských plodin (jako I. generace — řepka, kukuřice, cukrová třtina), ale z nepotravinářské biomasy — celulóza z dřevní hmoty nebo jiných rostlin. Cíl: neodebírat potravinářské plodiny."
+  },
+  {
+    id: 171,
+    category: "Průmysl a životní prostředí",
+    question: "Co znamenají hlavní emise z hutnictví — koksárenství?",
+    options: [
+      "Pouze CO₂",
+      "Prach, CO, H₂S, SO₂, NH₃, NOx, BTX (benzen, toluen, xyleny), naftalen, znečištěná voda a fenol-čpavková voda",
+      "Pouze metan",
+      "Žádné emise"
+    ],
+    correct: 1,
+    explanation: "Koksárenství emituje prach (~0,65 kg/t koksu), CO (~1,52 kg/t), H₂S, SO₂ (~0,88 kg/t), NH₃, NOx, BTX (benzen, toluen, xyleny), naftalen, znečištěné vody a fenol-čpavkové vody. V minulosti vážné znečištění půdy do hloubky až 10 m."
+  },
+  {
+    id: 172,
+    category: "Průmysl a životní prostředí",
+    question: "Jaké jsou hlavní typy odpadních vod v chemickém průmyslu?",
+    options: [
+      "Pouze splaškové",
+      "Technologické (z chemických syntéz, praní, čištění plynů), chladící, splaškové, srážkové z areálu, podzemní z hydrogeologické ochrany",
+      "Pouze chladící",
+      "Pouze průmyslové"
+    ],
+    correct: 1,
+    explanation: "Typy průmyslových odpadních vod: technologické (z chemických syntéz, prací, čištění odpadních plynů, úpravy technologických vod), chladící, splaškové, srážkové z areálu podniku, podzemní z hydrogeologické ochrany."
+  },
+  {
+    id: 173,
+    category: "Průmysl a životní prostředí",
+    question: "Které průmyslové odpadní vody jsou „mimořádně škodlivé“?",
+    options: [
+      "Vody z papíren",
+      "Vody s fenoly, oleji, tuky, pohonnými látkami, těžkými kovy, z moření, z celulózek, draselné výluhy, vody z velkochovů dobytka",
+      "Vody z cukrovarů",
+      "Vody z hutí"
+    ],
+    correct: 1,
+    explanation: "Mimořádně škodlivé OV: s obsahem fenolů, olejů, tuků, pohonných látek, těžkých kovů, vody z moření, z celulózek, draselné výluhy, vody z velkochovů dobytka. Velmi škodlivé: papírny, textilky, masný/mlékárenský/kožedělný průmysl, cukrovary, lihovary, pivovary."
+  },
+  {
+    id: 174,
+    category: "Průmysl a životní prostředí",
+    question: "Jaké jsou metody likvidace ropné skvrny na vodě?",
+    options: [
+      "Pouze nechat samovolně odpařit",
+      "Mechanická (sběr do speciálních lodí), ohraničení plovoucími bariérami a norných stěn, použití sypkých sorbentů (písek, piliny, Vapex), povrchově aktivní látky, mikrobiologické odbourávání",
+      "Spálení (preferovaná metoda)",
+      "Pouze zatopit chemikáliemi"
+    ],
+    correct: 1,
+    explanation: "Likvidace ropné skvrny: mechanický sběr (duté kovové nebo plastové kužely s bójemi nad únikem), ohraničení plovoucími bariérami/nornými stěnami a postupné odsávání, sypké adsorbenty (písek, piliny, křída, hydrofobizovaný perlit Vapex), povrchově aktivní látky (urychlují mikrobiální rozklad), mikrobiologické odbourávání. Spalování se opustilo (horší následky)."
+  },
+  {
+    id: 175,
+    category: "Průmysl a životní prostředí",
+    question: "Jaké jsou hlavní emise z výroby kyseliny sírové?",
+    options: [
+      "Pouze tuhé odpady",
+      "Plynné emise — koncové plyny obsahující mlhu H₂SO₄, SO₂ a SO₃; používá se metoda dvojité konverze a odsiřovací metody; tuhých odpadů minimum",
+      "Pouze kapalné odpady",
+      "Pouze biologické odpady"
+    ],
+    correct: 1,
+    explanation: "Výroba H₂SO₄ z elementární síry: minimum tuhých odpadů, kapalné odpady jsou recyklovatelné chladicí vody, plynné emise = koncové plyny obsahující mlhu H₂SO₄, SO₂, SO₃. Používá se metoda dvojité konverze s vloženou absorpcí a odsiřovací metody."
+  },
+  {
+    id: 176,
+    category: "Průmysl a životní prostředí",
+    question: "Jaký je hlavní environmentální problém spojený s velkochovy hovězího dobytka?",
+    options: [
+      "Pouze hlučnost",
+      "Produkce metanu (CH₄) — silného skleníkového plynu (ve 20. století koncentrace vzrostla o 100 %)",
+      "Produkce kyslíku",
+      "Žádný"
+    ],
+    correct: 1,
+    explanation: "Hovězí dobytek produkuje metan (CH₄) jako vedlejší produkt trávení — metan je silný skleníkový plyn (potenciál globálního oteplování ~28× vyšší než CO₂ ve stoletém horizontu). Ve 20. století koncentrace v atmosféře vzrostla o 100 %."
+  },
+  {
+    id: 177,
+    category: "Průmysl a životní prostředí",
+    question: "Jaké jsou hlavní odpady z farmaceutického průmyslu?",
+    options: [
+      "Pouze obaly",
+      "Nízký poměr produktu/suroviny → velké množství odpadů s nebezpečnými složkami; odpadní rozpouštědla z reakčních/extrakčních medií a čištění (aceton, cyklohexan, ethylacetát, methanol, ethanol)",
+      "Jen sklo",
+      "Žádné odpady"
+    ],
+    correct: 1,
+    explanation: "Farmaceutický průmysl: nízký poměr produkt/suroviny (zejm. u extrakce přírodních produktů a fermentace). Velká produkce odpadů s nebezpečnými složkami. Recyklují se odpadní rozpouštědla destilací, odpařováním, extrakcí, dekantací, filtrací. Příklady rozpouštědel: aceton, cyklohexan, ethylacetát, butylacetát, methanol, ethanol."
+  },
+
+  // ========== ALTERNATIVNÍ ZDROJE ENERGIE ==========
+  {
+    id: 178,
+    category: "Alternativní zdroje energie",
+    question: "Jaký je rozdíl mezi fototermickým a fotovoltaickým systémem?",
+    options: [
+      "Žádný",
+      "Fototermický systém přeměňuje sluneční energii na teplo (ohřev vody/vzduchu). Fotovoltaický systém přeměňuje sluneční záření přímo na elektrickou energii (polovodičové články)",
+      "Fototermický je modrý, fotovoltaický černý",
+      "Fotovoltaický je pasivní, fototermický aktivní"
+    ],
+    correct: 1,
+    explanation: "Fototermický systém využívá sluneční energii pro výrobu tepla (ohřev vody, vytápění). Fotovoltaický systém přeměňuje sluneční záření přímo na elektrickou energii pomocí polovodičových článků. Sluneční energie se také dělí na primární a sekundární využití."
+  },
+  {
+    id: 179,
+    category: "Alternativní zdroje energie",
+    question: "Jak fungují tepelná čerpadla a co je topný faktor?",
+    options: [
+      "Spaluje plyn, topný faktor = výhřevnost",
+      "Tepelné čerpadlo přečerpává tepelnou energii z chladnějšího prostředí (vzduch, voda, půda) do teplejšího — využívá kompresorový oběh chladiva. Topný faktor (COP) = poměr dodaného tepla k spotřebované elektřině (typicky 3–5)",
+      "Topí elektřinou, faktor = napětí",
+      "Topí dřevem"
+    ],
+    correct: 1,
+    explanation: "Tepelné čerpadlo přečerpává teplo z chladnějšího prostředí (vzduch/voda/země) do vytápěného prostoru kompresorovým oběhem chladiva. Topný faktor (COP, coefficient of performance) = poměr získaného tepla ke spotřebované el. energii — typicky 3–5 (na 1 kWh elektřiny získáme 3–5 kWh tepla)."
+  },
+  {
+    id: 180,
+    category: "Alternativní zdroje energie",
+    question: "Co je biomasa?",
+    options: [
+      "Pouze rostlinný odpad",
+      "Biologicky odbouratelná část výrobků, odpadů a zůstatků ze zemědělství, lesnictví a příbuzných odvětví; biologicky odbouratelná část průmyslového a komunálního odpadu; rostlinný materiál vhodný jako palivo",
+      "Veškerá organická hmota včetně ropy",
+      "Pouze dřevo"
+    ],
+    correct: 1,
+    explanation: "Biomasa = biologicky odbouratelná část výrobků, odpadů a zůstatků ze zemědělství, lesnictví a souvisejících odvětví, dále biologicky odbouratelná část průmyslového a komunálního odpadu, a rostlinný materiál vhodný jako palivo (lesnictví, zemědělství, potravinářství, výroba buničiny/papíru, dřevozpracující průmysl)."
+  },
+  {
+    id: 181,
+    category: "Alternativní zdroje energie",
+    question: "Jak se dnes nejčastěji průmyslově vyrábí vodík?",
+    options: [
+      "Pouze elektrolýzou vody",
+      "Většinou z fosilních paliv (parní reforming zemního plynu) — proto „šedý“ vodík; jen menší část elektrolýzou („zelený“ vodík)",
+      "Z biomasy fermentací",
+      "Ze sluneční energie přímo"
+    ],
+    correct: 1,
+    explanation: "Většina vodíku se dnes průmyslově vyrábí parním reformingem zemního plynu (CH₄ + H₂O → CO + 3H₂) — tzv. „šedý“ vodík. Při výrobě se uvolňuje CO₂. „Zelený“ vodík se vyrábí elektrolýzou vody pomocí energie z OZE, je čistší, ale dražší."
+  },
+  {
+    id: 182,
+    category: "Alternativní zdroje energie",
+    question: "Jaké jsou možnosti ukládání energie z obnovitelných zdrojů?",
+    options: [
+      "Žádné neexistují",
+      "Přečerpávací vodní elektrárny (čerpání vody do horní nádrže), akumulátory (elektrochemické), vodík (elektrolýzou — pak palivový článek nebo spalování), tepelné akumulace, setrvačníky, stlačený vzduch",
+      "Pouze v akumulátorech",
+      "Pouze chemicky"
+    ],
+    correct: 1,
+    explanation: "Způsoby ukládání energie: přečerpávací vodní elektrárny (přebytek el. energie čerpá vodu do horní nádrže, v době špičky pouští dolů přes turbíny), akumulátory (Li-ion, Pb), vodík (elektrolýza vody → uskladnění → palivový článek/spalování), tepelná akumulace, setrvačníky (flywheel), stlačený vzduch (CAES). Účinnost přečerpávacích elektráren je často vyšší než akumulátorů."
+  },
+  {
+    id: 183,
+    category: "Alternativní zdroje energie",
+    question: "Z jakého principu fungují vodní elektrárny?",
+    options: [
+      "Spalování biomasy",
+      "Přeměna potenciální/kinetické energie vody na mechanickou v turbíně a poté na elektrickou v generátoru — využití spádu nebo proudění vody",
+      "Z chemických reakcí",
+      "Pouze z páry"
+    ],
+    correct: 1,
+    explanation: "Vodní elektrárny využívají potenciální energii vody na vyšší úrovni (přehrady, jezy) nebo kinetickou energii proudící vody. Turbína přemění mechanickou energii vody na rotaci, generátor pak na elektrickou energii."
+  },
+  {
+    id: 184,
+    category: "Alternativní zdroje energie",
+    question: "Co je palivový článek?",
+    options: [
+      "Spalovací motor",
+      "Elektrochemické zařízení, které přímo přeměňuje chemickou energii paliva (často vodíku) a kyslíku na elektrickou energii a vodu — bez spalování, vysoká účinnost",
+      "Atomový reaktor",
+      "Druh akumulátoru"
+    ],
+    correct: 1,
+    explanation: "Palivový článek = elektrochemické zařízení přeměňující chemickou energii paliva (vodíku, methanolu) a kyslíku přímo na elektřinu a vodu. Bez spalování, vyšší účinnost než spalovací motor, nulové místní emise (jen H₂O při vodíkovém)."
+  },
+  {
+    id: 185,
+    category: "Alternativní zdroje energie",
+    question: "Co je geotermální energie?",
+    options: [
+      "Energie ze Slunce",
+      "Tepelná energie získávaná z nitra Země (geotermální vrty, horké prameny, suchá horninová tepelná čerpadla)",
+      "Energie větru",
+      "Energie vodních toků"
+    ],
+    correct: 1,
+    explanation: "Geotermální energie = tepelná energie nitra Země. Využívá se přes geotermální vrty, horké prameny (např. Island) nebo pomocí tepelných čerpadel (zemní kolektor). V zemích s vulkanickou aktivitou velký potenciál pro výrobu elektřiny."
+  },
+  {
+    id: 186,
+    category: "Alternativní zdroje energie",
+    question: "Co je jaderná fúze?",
+    options: [
+      "Štěpení uranu",
+      "Slučování lehkých atomových jader (typicky deuterium + tritium) na těžší (helium) za uvolnění obrovské energie — proces probíhající ve Slunci; ITER zatím experimentální",
+      "Chemické slučování",
+      "Tavení kovů"
+    ],
+    correct: 1,
+    explanation: "Jaderná fúze = slučování lehkých atomových jader (deuterium + tritium → helium + neutron) za uvolnění obrovské energie. Probíhá ve Slunci. Na Zemi zatím experimentální (ITER, JET) — vyžaduje extrémní teploty a tlaky. Velký potenciál pro budoucí čistou energii."
+  },
+
+  // ========== OBECNÉ POJMY A LEGISLATIVA ==========
+  {
+    id: 187,
+    category: "Obecné pojmy a legislativa",
+    question: "Jak je definováno životní prostředí podle zákona č. 17/1992 Sb.?",
+    options: [
+      "Pouze ovzduší",
+      "Vše, co vytváří přirozené podmínky existence organismů včetně člověka a je předpokladem jejich dalšího vývoje. Složkami jsou zejména ovzduší, voda, horniny, půda, organismy, ekosystémy a energie",
+      "Pouze příroda mimo města",
+      "Pouze biologické organismy"
+    ],
+    correct: 1,
+    explanation: "Zákon č. 17/1992 Sb. o životním prostředí: „Vše, co vytváří přirozené podmínky existence organismů včetně člověka a je předpokladem jejich dalšího vývoje. Jeho složkami jsou zejména: ovzduší, voda, horniny, půda, organismy, ekosystémy a energie.“"
+  },
+  {
+    id: 188,
+    category: "Obecné pojmy a legislativa",
+    question: "Co je ekologie?",
+    options: [
+      "Politické hnutí",
+      "Věda o vztazích mezi organismy a prostředím (termín zavedl Ernst Haeckel v roce 1866) — z řeckého oikos (dům, obydlí) a logia (věda)",
+      "Synonymum pro životní prostředí",
+      "Pouze ochrana přírody"
+    ],
+    correct: 1,
+    explanation: "Ekologie = věda o vztazích mezi organismy a jejich prostředím. Termín zavedl Ernst Haeckel v roce 1866 (z řeckého oikos = obydlí, domov, logia = věda). Ekologie pomáhá pochopit, jak lidská činnost ovlivňuje přírodu a jak vlivy minimalizovat."
+  },
+  {
+    id: 189,
+    category: "Obecné pojmy a legislativa",
+    question: "Co je ekosystém?",
+    options: [
+      "Software pro recyklaci",
+      "Funkční soustava živých a neživých složek životního prostředí spojených výměnou látek, tokem energie a předáváním informací; součást biosféry s producenty, konzumenty a dekompozitory",
+      "Pouze ochranný prostor",
+      "Pouze rostliny v určité oblasti"
+    ],
+    correct: 1,
+    explanation: "Ekosystém = funkční soustava živých (rostliny, živočichové, mikroorganismy) a neživých složek (voda, vzduch, půda, sluneční záření) ŽP. Složky jsou spojeny výměnou látek, tokem energie a předáváním informací. V ekosystému působí producenti, konzumenti a dekompozitoři. Přirozený (les, jezero) nebo umělý (pole, rybník)."
+  },
+  {
+    id: 190,
+    category: "Obecné pojmy a legislativa",
+    question: "Co je biosféra?",
+    options: [
+      "Biologický odbor v továrně",
+      "Živý obal Země; prostor, kde se vyskytuje život včetně živých organismů a jimi ovlivněného prostředí; ekosystém nejvyššího řádu (globální)",
+      "Vrstva ozonu",
+      "Vrstva atmosféry"
+    ],
+    correct: 1,
+    explanation: "Biosféra = živý obal Země — prostor, kde se vyskytuje život včetně živých organismů a jimi ovlivněného prostředí. Chápe se jako ekosystém nejvyššího řádu (globální), který zahrnuje všechny dílčí ekosystémy."
+  },
+  {
+    id: 191,
+    category: "Obecné pojmy a legislativa",
+    question: "Jaké jsou hlavní složky životního prostředí?",
+    options: [
+      "Pouze rostliny a živočichové",
+      "Přírodní (neživé: voda — hydrosféra, půda — pedosféra, ovzduší — atmosféra, horniny — litosféra; živé: organismy — biocenóza) a umělé/antropogenní (města, zemědělská krajina, průmyslové oblasti)",
+      "Pouze atmosféra",
+      "Pouze voda"
+    ],
+    correct: 1,
+    explanation: "Složky ŽP: 1) přírodní neživé (abiotické) — voda (hydrosféra), půda (pedosféra), ovzduší (atmosféra), horninové podloží (litosféra); 2) přírodní živé (biotické) — organismy (biocenóza): mikroorganismy, rostliny, živočichové; 3) umělé (antropogenní) — města, zemědělská krajina, průmyslové oblasti."
+  },
+  {
+    id: 192,
+    category: "Obecné pojmy a legislativa",
+    question: "Co je environmentální inženýrství?",
+    options: [
+      "Stavba lesoparků",
+      "Technický obor, který využívá inženýrské principy k řešení environmentálních problémů — navrhuje a implementuje technologie ochrany ŽP (čištění vody, úprava odpadů, řízení emisí, obnovitelné zdroje)",
+      "Pouze ekologická politika",
+      "Filozofie přírody"
+    ],
+    correct: 1,
+    explanation: "Environmentální inženýrství = technický obor s cílem vyvinout technologie pro minimalizaci environmentálních dopadů lidské činnosti (průmysl, energetika, doprava). Inženýrské principy, aplikované řešení, opírá se o chemické/stavební/strojní inženýrství. Pracuje s vodním a odpadovým hospodářstvím, OZE, průmyslovými ekologickými opatřeními."
+  },
+  {
+    id: 193,
+    category: "Obecné pojmy a legislativa",
+    question: "Co znamená zkratka ČHMÚ?",
+    options: [
+      "Český hydrometeorologický ústav",
+      "Česká hospodářská a meteorologická unie",
+      "Český hydraulický a metalurgický úřad",
+      "Centrum hospodářství a metalurgie"
+    ],
+    correct: 0,
+    explanation: "ČHMÚ = Český hydrometeorologický ústav — ústřední státní ústav ČR pro obory čistota ovzduší, hydrologie, jakost vody, klimatologie a meteorologie. Vydává hydrologické ročenky, poskytuje odborné služby státní správě."
+  },
+  {
+    id: 194,
+    category: "Obecné pojmy a legislativa",
+    question: "Co znamená zkratka AOPK?",
+    options: [
+      "Akademie ochrany přírody a krajiny",
+      "Agentura ochrany přírody a krajiny — odborná organizace pro péči o přírodu a krajinu v ČR",
+      "Asociace odpadového průmyslu",
+      "Agentura ovzdušové a podzemní kvality"
+    ],
+    correct: 1,
+    explanation: "AOPK = Agentura ochrany přírody a krajiny ČR — odborná organizace MŽP pro péči o přírodu a krajinu. Tři sekce: ochrana přírody a krajiny, dokumentace přírody a krajiny, informatika."
+  },
+  {
+    id: 195,
+    category: "Obecné pojmy a legislativa",
+    question: "Co znamená zkratka ČIŽP?",
+    options: [
+      "Česká inženýrská zóna pro průmysl",
+      "Česká inspekce životního prostředí — dohled nad respektováním zákonných norem v oblasti ŽP (ovzduší, voda, odpady, příroda, IPPC)",
+      "Český informační zdroj o prostředí",
+      "Centrum inženýrských zařízení a procesů"
+    ],
+    correct: 1,
+    explanation: "ČIŽP = Česká inspekce životního prostředí. Dohlíží na dodržování zákonných norem v 5 oblastech: ochrana ovzduší, ochrana vod, odpadové hospodářství, ochrana přírody a krajiny, ochrana lesa a integrovaná prevence znečištění (IPPC)."
+  },
+  {
+    id: 196,
+    category: "Obecné pojmy a legislativa",
+    question: "Co je hlavní zákon o ochraně ovzduší v ČR?",
+    options: [
+      "Zákon č. 17/1992 Sb.",
+      "Zákon č. 201/2012 Sb.",
+      "Zákon č. 541/2020 Sb.",
+      "Zákon č. 254/2001 Sb."
+    ],
+    correct: 1,
+    explanation: "Hlavní zákon o ochraně ovzduší: zákon č. 201/2012 Sb. Souvisí: 17/1992 Sb. o ŽP, 114/1992 Sb. o ochraně přírody a krajiny, 254/2001 Sb. vodní zákon, 541/2020 Sb. o odpadech."
+  },
+  {
+    id: 197,
+    category: "Obecné pojmy a legislativa",
+    question: "Co je hlavní zákon o odpadech v ČR?",
+    options: [
+      "Zákon č. 201/2012 Sb.",
+      "Zákon č. 541/2020 Sb.",
+      "Zákon č. 100/2001 Sb.",
+      "Zákon č. 17/1992 Sb."
+    ],
+    correct: 1,
+    explanation: "Aktuální zákon o odpadech: č. 541/2020 Sb. „Zákon o odpadech a o změně některých dalších zákonů“. Nahradil starší zákon z roku 1991."
+  },
+  {
+    id: 198,
+    category: "Obecné pojmy a legislativa",
+    question: "Co je vodní zákon v ČR?",
+    options: [
+      "Zákon č. 201/2012 Sb.",
+      "Zákon č. 254/2001 Sb.",
+      "Zákon č. 541/2020 Sb.",
+      "Zákon č. 17/1992 Sb."
+    ],
+    correct: 1,
+    explanation: "Vodní zákon = zákon č. 254/2001 Sb. Souvisí: zákon č. 274/2001 Sb. o vodovodech a kanalizacích pro veřejnou potřebu."
+  },
+  {
+    id: 199,
+    category: "Obecné pojmy a legislativa",
+    question: "Co je ppm?",
+    options: [
+      "Pražská poznámka místa",
+      "Parts per million — jednotka pro vyjádření velmi nízkých koncentrací; 1 ppm = 1 díl z milionu (0,0001 % nebo 1 mg/kg, 1 mg/l)",
+      "Plynové měření prachu",
+      "Petrochemický průmyslový metr"
+    ],
+    correct: 1,
+    explanation: "ppm = parts per million = miliontiny. Jednotka pro velmi nízké koncentrace, 1 ppm = 1 díl z milionu = 0,0001 %. Hmotnostně 1 mg/kg, objemově 1 mg/l (pro vodu), v atmosféře typicky 1 µl/l."
+  },
+  {
+    id: 200,
+    category: "Obecné pojmy a legislativa",
+    question: "Co je trvale udržitelný rozvoj?",
+    options: [
+      "Pouze zachování přírody",
+      "Rozvoj uspokojující potřeby současné generace, aniž by ohrožoval možnost budoucích generací uspokojit jejich vlastní potřeby (sociální, ekonomické i environmentální hledisko)",
+      "Maximalizace průmyslové výroby",
+      "Zákaz těžby všech surovin"
+    ],
+    correct: 1,
+    explanation: "Trvale udržitelný rozvoj = rozvoj uspokojující potřeby současné generace, aniž by ohrožoval schopnost budoucích generací uspokojit jejich vlastní potřeby. Tři pilíře: ekonomický, sociální, environmentální. Princip zákona č. 17/1992 Sb."
+  },
+  {
+    id: 201,
+    category: "Obecné pojmy a legislativa",
+    question: "Co znamená zkratka PEL?",
+    options: [
+      "Přípustný emisní limit",
+      "Přípustný expoziční limit — koncentrace látky v ovzduší pracoviště, jíž může být zaměstnanec vystaven při 8h směně po celou pracovní kariéru bez nepříznivého účinku",
+      "Provozní emisní limit",
+      "Plynový energetický limit"
+    ],
+    correct: 1,
+    explanation: "PEL = přípustný expoziční limit = nejvýše přípustná koncentrace znečišťující látky v ovzduší pracoviště, které může být zaměstnanec vystaven při 8hodinové směně po celou pracovní kariéru bez negativního zdravotního účinku."
+  },
+  {
+    id: 202,
+    category: "Obecné pojmy a legislativa",
+    question: "Co je hlavní cíl recyklačních technologií?",
+    options: [
+      "Pouze zisk",
+      "Přeměna odpadu na druhotnou surovinu — omezování znečištění ŽP, úspora přírodních zdrojů, materiálů a energií",
+      "Zvýšení skladovacích kapacit",
+      "Zaměstnanost"
+    ],
+    correct: 1,
+    explanation: "Cíl recyklačních technologií: přeměna odpadu na druhotnou surovinu. Význam: omezování znečištění ŽP, úspora primárních surovin a energií. Vhodnost: ekonomická, ekologická, efektivita recyklace."
+  },
+  {
+    id: 203,
+    category: "Obecné pojmy a legislativa",
+    question: "Jaké jsou hlavní globální environmentální problémy?",
+    options: [
+      "Pouze kyselé deště",
+      "Klimatické změny, odlesňování, degradace půd, spalování fosilních paliv (skleníkové plyny), nárůst spotřeby zdrojů, sociální nerovnosti („nůžky“ chudé vs. bohaté), růst rozvojových zemí",
+      "Pouze migrace ryb",
+      "Žádné neexistují"
+    ],
+    correct: 1,
+    explanation: "Globální environmentální problémy: klimatické změny, odlesňování, degradace půd (hnojení, těžká technika, spásání polopouští), spalování fosilních paliv → skleníkové plyny, vodní elektrárny (zábor půdy, likvidace porostů, vystěhování obyvatel), nárůst spotřeby zdrojů, „nůžky“ chudé–bohaté země, dynamický růst rozvojových zemí."
+  },
+  {
+    id: 204,
+    category: "Obecné pojmy a legislativa",
+    question: "Jaká skupina látek může za hromadný úhyn organismů v řece Bečvě (2020)?",
+    options: [
+      "Pesticidy",
+      "Kyanidy (sloučeniny kyanidové skupiny)",
+      "Pouze ropné látky",
+      "Soli sodné"
+    ],
+    correct: 1,
+    explanation: "Hromadný úhyn ryb v řece Bečvě v září 2020 byl způsoben únikem kyanidů (sloučenin kyanidové skupiny). Šlo o jednu z největších ekologických havárií v ČR za posledních 20 let."
+  },
+  {
+    id: 205,
+    category: "Obecné pojmy a legislativa",
+    question: "Co je kompostování a jaké jsou jeho podmínky?",
+    options: [
+      "Spalování biomasy",
+      "Aerobní biologický rozkladný proces; podmínky: správná volba surovin, rozmělněné a homogenizované suroviny, výživa mikroorganismů (poměr C:N 30:1), vlhkost 50–60 %, neutrální pH, dostatečná aerace, ohřátí (60–70 °C — hygienizace)",
+      "Chemická oxidace",
+      "Pyrolýza"
+    ],
+    correct: 1,
+    explanation: "Kompostování = aerobní biologický rozkladný proces. Vzniká humus, snížení objemu o cca 30 % (1 t odpadu → 350–500 kg kompostu). Podmínky: správný typ rostlinných odpadů, rozmělněné a homogenizované suroviny, výživa (poměr C:N 30:1), vlhkost 50–60 %, neutrální pH, dostatečná aerace, ohřátí na 60–70 °C pro hygienizaci."
+  },
+  {
+    id: 206,
+    category: "Obecné pojmy a legislativa",
+    question: "Která zařízení jsou součástí mechanického stupně ČOV?",
+    options: [
+      "Aktivační nádrž",
+      "Lapák štěrku, česle, lapák písku, primární usazovací nádrž",
+      "Dosazovací nádrž a vyhnívací nádrž",
+      "Pouze česle"
+    ],
+    correct: 1,
+    explanation: "Mechanický stupeň ČOV (I. stupeň): lapák štěrku (přívalové deště), česle (hrubé > 6 cm a jemné < 4 cm), lapák písku (těžké anorganické částice 0,1–0,2 mm), primární usazovací nádrž (gravitační sedimentace nerozpuštěných látek)."
+  }
+];
+
+/* =========================================================================
+   POMOCNÉ FUNKCE
+   ========================================================================= */
+
+// Vrátí seznam unikátních kategorií v pořadí, v jakém se vyskytují v datech
+function getCategories() {
+  const set = new Set();
+  questions.forEach(q => set.add(q.category));
+  return Array.from(set);
+}
+
+// Zamíchá pole kopií (Fisher–Yates shuffle) — nemění původní pole
+function shuffle(array) {
+  const arr = array.slice();
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+// Escapuje HTML znaky pro bezpečné vkládání do innerHTML
+function escapeHTML(s) {
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+/* =========================================================================
+   STAV APLIKACE
+   ========================================================================= */
+const state = {
+  currentCategory: 'all',     // aktuálně vybraná kategorie (nebo 'all')
+  shuffledQueue: [],          // zamíchaná fronta otázek pro aktuální filtr
+  currentIndex: 0,            // index aktuální otázky v queue
+  answered: false,            // už uživatel odpověděl na aktuální otázku?
+  correctCount: 0,            // počet správných odpovědí (skóre)
+  totalCount: 0               // celkový počet zodpovězených otázek
+};
+
+/* =========================================================================
+   PROCVIČOVÁNÍ — vykreslování otázky
+   ========================================================================= */
+
+// Sestaví novou frontu otázek podle filtru a zamíchá ji
+function rebuildQueue() {
+  const filtered = state.currentCategory === 'all'
+    ? questions
+    : questions.filter(q => q.category === state.currentCategory);
+  state.shuffledQueue = shuffle(filtered);
+  state.currentIndex = 0;
+}
+
+// Vykreslí aktuální otázku do karty
+function renderQuestion() {
+  const card = document.getElementById('questionCard');
+
+  // Bezpečnostní pojistka — pokud je fronta prázdná (žádné otázky v dané kategorii)
+  if (state.shuffledQueue.length === 0) {
+    card.innerHTML = '<div class="empty-state">V této kategorii nejsou žádné otázky.</div>';
+    document.getElementById('progressFill').style.width = '0%';
+    return;
+  }
+
+  // Pokud jsme přešli za konec, znovu zamícháme (cyklus)
+  if (state.currentIndex >= state.shuffledQueue.length) {
+    rebuildQueue();
+  }
+
+  const q = state.shuffledQueue[state.currentIndex];
+  state.answered = false;
+
+  // Sestavíme HTML otázky
+  const total = state.shuffledQueue.length;
+  const num = state.currentIndex + 1;
+  const categoryName = state.currentCategory === 'all' ? 'Vše' : state.currentCategory;
+
+  // Vytvoříme HTML pro možnosti — každé tlačítko nese data-index s indexem
+  const optionsHTML = q.options.map((opt, idx) => {
+    const letter = String.fromCharCode(65 + idx); // A, B, C, D
+    return `
+      <li>
+        <button class="option-btn" data-idx="${idx}" type="button">
+          <span class="option-letter">${letter}</span>
+          <span>${escapeHTML(opt)}</span>
+        </button>
+      </li>
+    `;
+  }).join('');
+
+  card.innerHTML = `
+    <div class="q-meta">
+      <span class="category-chip">${escapeHTML(q.category)}</span>
+      <span class="q-counter">
+        Otázka <span class="num">${num}</span> / <span class="num">${total}</span>
+        &nbsp;·&nbsp; kategorie: <span class="num">${escapeHTML(categoryName)}</span>
+      </span>
+    </div>
+    <h2 class="question-text">${escapeHTML(q.question)}</h2>
+    <ul class="options-list">${optionsHTML}</ul>
+    <div class="explanation" id="explanation"></div>
+    <button class="next-btn" id="nextBtn" type="button">Další otázka →</button>
+  `;
+
+  // Připojíme posluchače pro každé tlačítko volby
+  card.querySelectorAll('.option-btn').forEach(btn => {
+    btn.addEventListener('click', () => handleAnswer(parseInt(btn.dataset.idx, 10)));
+  });
+
+  // Posluchač pro „Další otázka“
+  document.getElementById('nextBtn').addEventListener('click', nextQuestion);
+
+  // Aktualizujeme progress bar (kolik z fronty máme za sebou)
+  updateProgress();
+}
+
+// Reakce na klik na možnost
+function handleAnswer(selectedIdx) {
+  // Pokud už uživatel odpověděl, ignorujeme další kliky
+  if (state.answered) return;
+  state.answered = true;
+
+  const q = state.shuffledQueue[state.currentIndex];
+  const buttons = document.querySelectorAll('.option-btn');
+
+  // Označíme správnou a (pokud byla špatná) i tu vybranou
+  buttons.forEach((btn, idx) => {
+    btn.disabled = true;
+    if (idx === q.correct) {
+      btn.classList.add('correct');
+    }
+    if (idx === selectedIdx && idx !== q.correct) {
+      btn.classList.add('incorrect');
+    }
+  });
+
+  // Aktualizace skóre
+  state.totalCount++;
+  if (selectedIdx === q.correct) {
+    state.correctCount++;
+  }
+  updateScore();
+
+  // Zobrazíme vysvětlení
+  const explanation = document.getElementById('explanation');
+  explanation.innerHTML = `<strong>Vysvětlení:</strong> ${escapeHTML(q.explanation)}`;
+  explanation.classList.add('visible');
+
+  // Zobrazíme tlačítko „Další otázka“
+  document.getElementById('nextBtn').classList.add('visible');
+}
+
+// Přechod na další otázku
+function nextQuestion() {
+  state.currentIndex++;
+  renderQuestion();
+}
+
+// Aktualizace progress baru — procento průchodu aktuální frontou
+function updateProgress() {
+  const total = state.shuffledQueue.length;
+  if (total === 0) {
+    document.getElementById('progressFill').style.width = '0%';
+    return;
+  }
+  // Při zobrazení otázky č. 1 je progress 0 %, na konci 100 %
+  const pct = (state.currentIndex / total) * 100;
+  document.getElementById('progressFill').style.width = pct + '%';
+}
+
+// Aktualizace zobrazeného skóre
+function updateScore() {
+  document.getElementById('correctCount').textContent = state.correctCount;
+  document.getElementById('totalCount').textContent = state.totalCount;
+}
+
+/* =========================================================================
+   FILTROVÁNÍ KATEGORIÍ
+   ========================================================================= */
+
+// Naplní <select> možnostmi kategorií
+function populateCategoryFilter() {
+  const select = document.getElementById('categoryFilter');
+  getCategories().forEach(cat => {
+    const opt = document.createElement('option');
+    opt.value = cat;
+    opt.textContent = cat;
+    select.appendChild(opt);
+  });
+
+  // Při změně přebuduj frontu a zobraz první otázku
+  select.addEventListener('change', e => {
+    state.currentCategory = e.target.value;
+    rebuildQueue();
+    renderQuestion();
+  });
+}
+
+/* =========================================================================
+   RESET SKÓRE
+   ========================================================================= */
+function setupReset() {
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    state.correctCount = 0;
+    state.totalCount = 0;
+    updateScore();
+  });
+}
+
+/* =========================================================================
+   PŘEPÍNÁNÍ TABŮ
+   ========================================================================= */
+function setupTabs() {
+  const tabButtons = document.querySelectorAll('.tab-btn');
+  const panels = document.querySelectorAll('.tab-panel');
+
+  tabButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.tab;
+
+      // Přepnutí stylu aktivního tabu
+      tabButtons.forEach(b => b.classList.toggle('active', b === btn));
+      panels.forEach(p => p.classList.toggle('active', p.id === 'tab-' + target));
+
+      // Když uživatel otevře Přehled, vykreslíme ho (lazy render)
+      if (target === 'overview' && !overviewRendered) {
+        renderOverview();
+        overviewRendered = true;
+      }
+    });
+  });
+}
+
+/* =========================================================================
+   PŘEHLED — accordion s kategoriemi a otázkami
+   ========================================================================= */
+let overviewRendered = false; // optimalizace — vykreslíme jen poprvé
+
+function renderOverview() {
+  const container = document.getElementById('overviewList');
+  const categories = getCategories();
+
+  // Pro každou kategorii vytvoříme sekci
+  const html = categories.map((cat, i) => {
+    // Otázky v této kategorii
+    const qs = questions.filter(q => q.category === cat);
+
+    const itemsHTML = qs.map(q => `
+      <div class="overview-item" data-search="${escapeHTML((q.question + ' ' + q.options[q.correct] + ' ' + q.explanation).toLowerCase())}">
+        <div class="overview-question">${escapeHTML(q.question)}</div>
+        <div class="overview-answer">${escapeHTML(q.options[q.correct])}</div>
+        <div class="overview-explanation">${escapeHTML(q.explanation)}</div>
+      </div>
+    `).join('');
+
+    return `
+      <section class="category-section" data-category="${escapeHTML(cat)}">
+        <button class="category-header" type="button">
+          <span>
+            <span class="category-arrow">▸</span>
+            ${escapeHTML(cat)}
+          </span>
+          <span class="cat-count">${qs.length} otázek</span>
+        </button>
+        <div class="category-content">${itemsHTML}</div>
+      </section>
+    `;
+  }).join('');
+
+  container.innerHTML = html;
+
+  // Připojíme click handler na hlavičky pro rozbalování/sbalování
+  container.querySelectorAll('.category-header').forEach(header => {
+    header.addEventListener('click', () => {
+      header.parentElement.classList.toggle('open');
+    });
+  });
+}
+
+/* =========================================================================
+   VYHLEDÁVÁNÍ V PŘEHLEDU
+   ========================================================================= */
+function setupSearch() {
+  const input = document.getElementById('searchInput');
+
+  input.addEventListener('input', e => {
+    const query = e.target.value.trim().toLowerCase();
+    const items = document.querySelectorAll('.overview-item');
+    const sections = document.querySelectorAll('.category-section');
+
+    if (query === '') {
+      // Prázdný dotaz — zobrazit vše, ale sekce nechat zavřené, jak jsou
+      items.forEach(it => it.classList.remove('hidden'));
+      sections.forEach(s => s.classList.remove('empty'));
+      return;
+    }
+
+    // Filtrace položek podle dat-search atributu
+    items.forEach(it => {
+      const match = it.dataset.search.includes(query);
+      it.classList.toggle('hidden', !match);
+    });
+
+    // Sekce, ve kterých nejsou žádné viditelné položky, skryjeme;
+    // sekce s aspoň jedním zápasem otevřeme automaticky
+    sections.forEach(s => {
+      const visible = s.querySelectorAll('.overview-item:not(.hidden)').length;
+      s.classList.toggle('empty', visible === 0);
+      if (visible > 0) s.classList.add('open');
+    });
+  });
+}
+
+/* =========================================================================
+   INICIALIZACE — spustí se po načtení dokumentu
+   ========================================================================= */
+function init() {
+  populateCategoryFilter();
+  setupReset();
+  setupTabs();
+  setupSearch();
+  rebuildQueue();
+  renderQuestion();
+  updateScore();
+}
+
+// Spuštění — DOMContentLoaded už by mělo být po umístění skriptu na konci body
+init();
+</script>
+
+</body>
+</html>
